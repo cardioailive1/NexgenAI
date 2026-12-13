@@ -1,0 +1,345 @@
+import express from 'express';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { isActive, monthStartIso, nextMonthStartIso, handleStripeEvent } from './billing.js';
+import { validateRunBody } from './validate.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const SUPPORT = 'support@corverxis.com';
+const MSG_UNAVAILABLE = `We’re unable to process your request right now. Please try again later, or contact support: ${SUPPORT}`;
+const MSG_BUSY = `Our AI service is busy right now. Please try again in a moment, or contact support: ${SUPPORT}`;
+const MSG_RATE = 'Rate limit reached. Please wait a moment and try again.';
+
+export const SYSTEM_PROMPT =
+  'You are NexGen AI by Corverxis Technologies. Respond as a 4-agent system using EXACTLY these headers:\n\n' +
+  '## RESEARCH_AGENT\n[Research findings - 2-3 paragraphs]\n\n' +
+  '## ANALYSIS_AGENT\n[Analysis, key insights, strategic implications]\n\n' +
+  '## ACTION_AGENT\n[The complete deliverable - full report, plan, document or code. Be thorough.]\n\n' +
+  '## QUALITY_AGENT\n[Review summary, confidence score e.g. 94%, strengths, 2-3 improvements]';
+
+const errBody = (type, message) => ({ error: { type, message } });
+
+/**
+ * Build the Express app. Dependencies are injected so tests can run without
+ * Supabase / Stripe / Anthropic.
+ */
+export function createApp({ cfg, store, stripe, fetchImpl = fetch, log = console }) {
+  const app = express();
+  app.set('trust proxy', 1); // Render terminates TLS in front of us
+  app.disable('x-powered-by');
+
+  const supabaseHost = cfg.supabaseUrl ? new URL(cfg.supabaseUrl).host : '';
+  const prod = cfg.nodeEnv === 'production';
+
+  app.use(
+    helmet({
+      crossOriginEmbedderPolicy: false,
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          // The UI is a single page with inline scripts/handlers.
+          scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
+          scriptSrcAttr: ["'unsafe-inline'"],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+          imgSrc: ["'self'", 'data:', 'blob:'],
+          connectSrc: ["'self'", ...(supabaseHost ? [`https://${supabaseHost}`, `wss://${supabaseHost}`] : [])],
+          frameSrc: ["'none'"],
+          objectSrc: ["'none'"],
+          baseUri: ["'self'"],
+          formAction: ["'self'"],
+          frameAncestors: ["'none'"],
+          upgradeInsecureRequests: prod ? [] : null,
+        },
+      },
+    })
+  );
+
+  // ── Health ────────────────────────────────────────────────
+  app.get('/healthz', (_req, res) => res.json({ ok: true }));
+
+  // ── Stripe webhook (needs the raw body for signature verification) ─
+  app.post('/api/stripe/webhook', express.raw({ type: 'application/json', limit: '1mb' }), async (req, res) => {
+    let event;
+    try {
+      event = stripe.webhooks.constructEvent(req.body, req.headers['stripe-signature'], cfg.stripeWebhookSecret);
+    } catch (e) {
+      log.warn('[stripe] bad webhook signature:', e.message);
+      return res.status(400).send('Invalid signature');
+    }
+    try {
+      const isNew = await store.claimStripeEvent(event.id, event.type);
+      if (!isNew) return res.json({ received: true, duplicate: true });
+      try {
+        const result = await handleStripeEvent(event, { store, stripe, cfg, log });
+        log.info(`[stripe] ${event.type} ${event.id}: ${result}`);
+      } catch (e) {
+        await store.releaseStripeEvent(event.id).catch(() => {});
+        throw e;
+      }
+      return res.json({ received: true });
+    } catch (e) {
+      log.error('[stripe] webhook handler failed:', e);
+      return res.status(500).send('Webhook handler error'); // Stripe will retry
+    }
+  });
+
+  // ── Auth ──────────────────────────────────────────────────
+  const tokenCache = new Map(); // token -> { user, exp }
+  async function requireUser(req, res, next) {
+    const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
+    if (!m) return res.status(401).json(errBody('unauthorized', 'Please sign in to continue.'));
+    const token = m[1];
+    const hit = tokenCache.get(token);
+    if (hit && hit.exp > Date.now()) {
+      req.user = hit.user;
+      return next();
+    }
+    let user;
+    try {
+      user = await store.getUserByToken(token);
+    } catch (e) {
+      log.error('[auth] token verification failed:', e);
+      return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
+    }
+    if (!user) return res.status(401).json(errBody('unauthorized', 'Your session has expired. Please sign in again.'));
+    if (tokenCache.size > 2000) tokenCache.clear();
+    tokenCache.set(token, { user, exp: Date.now() + 30_000 });
+    req.user = user;
+    next();
+  }
+
+  async function entitlement(userId) {
+    const sub = await store.getSubscription(userId);
+    const paid = isActive(sub);
+    const plan = paid ? sub.plan : null;
+    const limit = paid ? (cfg.plans[plan] || cfg.plans.starter).monthlyRuns : 0;
+    const used = paid ? await store.countRunsSince(userId, monthStartIso()) : 0;
+    return { sub, paid, plan, limit, used };
+  }
+
+  // ── Who am I / what have I paid for ───────────────────────
+  app.get('/api/me', requireUser, async (req, res) => {
+    try {
+      const e = await entitlement(req.user.id);
+      res.set('Cache-Control', 'no-store');
+      res.json({
+        user: req.user,
+        paid: e.paid,
+        plan: e.plan,
+        status: e.sub ? e.sub.status : null,
+        usage: { used: e.used, limit: e.limit, resetsAt: nextMonthStartIso() },
+        canManageBilling: !!(e.sub && e.sub.stripe_customer_id),
+      });
+    } catch (e) {
+      log.error('[me] failed:', e);
+      res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
+    }
+  });
+
+  // ── Stripe customer portal (update card, cancel, invoices) ─
+  app.post('/api/billing/portal', requireUser, async (req, res) => {
+    try {
+      const sub = await store.getSubscription(req.user.id);
+      if (!sub || !sub.stripe_customer_id) {
+        return res.status(404).json(errBody('no_customer', 'No billing account found for this user.'));
+      }
+      const session = await stripe.billingPortal.sessions.create({
+        customer: sub.stripe_customer_id,
+        return_url: cfg.appUrl || `${req.protocol}://${req.get('host')}`,
+      });
+      res.json({ url: session.url });
+    } catch (e) {
+      log.error('[billing] portal failed:', e);
+      res.status(503).json(errBody('unavailable', `We couldn’t open billing right now. Please contact support: ${SUPPORT}`));
+    }
+  });
+
+  // ── Run the 4-agent pipeline (streams Anthropic SSE through) ─
+  const runLimiter = rateLimit({
+    windowMs: 60_000,
+    limit: cfg.runsPerMinute,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => req.user.id,
+    handler: (_req, res) => res.status(429).json(errBody('rate_limited', MSG_RATE)),
+  });
+
+  const inflight = new Map(); // userId -> count
+
+  app.post('/api/run', requireUser, runLimiter, express.json({ limit: '25mb' }), async (req, res) => {
+    const userId = req.user.id;
+
+    let ent;
+    try {
+      ent = await entitlement(userId);
+    } catch (e) {
+      log.error('[run] entitlement check failed:', e);
+      return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
+    }
+    if (!ent.paid) {
+      return res.status(402).json(errBody('subscription_required', 'An active plan is required to run agents.'));
+    }
+    if (ent.used >= ent.limit) {
+      return res.status(429).json(
+        errBody('quota_exceeded', `You’ve used all ${ent.limit} runs included in your plan this month. Your allowance resets on the 1st, or contact ${SUPPORT} to upgrade.`)
+      );
+    }
+
+    const parsed = validateRunBody(req.body);
+    if (!parsed.ok) return res.status(400).json(errBody('invalid_request', parsed.error));
+
+    if ((inflight.get(userId) || 0) >= cfg.maxConcurrentRuns) {
+      return res.status(429).json(errBody('too_many_concurrent', 'You already have tasks running. Please wait for them to finish.'));
+    }
+    inflight.set(userId, (inflight.get(userId) || 0) + 1);
+    const release = () => {
+      const n = (inflight.get(userId) || 1) - 1;
+      if (n <= 0) inflight.delete(userId); else inflight.set(userId, n);
+    };
+
+    const ac = new AbortController();
+    res.on('close', () => { if (!res.writableFinished) ac.abort(); });
+
+    let runId = null;
+    let status = 'ok';
+    let inTok = null;
+    let outTok = null;
+
+    try {
+      let upstream;
+      try {
+        upstream = await fetchImpl(`${cfg.anthropicBaseUrl}/v1/messages`, {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'x-api-key': cfg.anthropicKey,
+            'anthropic-version': '2023-06-01',
+          },
+          body: JSON.stringify({
+            model: cfg.model,
+            max_tokens: cfg.maxOutputTokens,
+            stream: true,
+            system: SYSTEM_PROMPT,
+            messages: parsed.messages,
+          }),
+          signal: ac.signal,
+        });
+      } catch (e) {
+        if (ac.signal.aborted) return;
+        log.error('[run] upstream request failed:', e);
+        return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
+      }
+
+      if (!upstream.ok) {
+        const raw = await upstream.json().catch(() => ({}));
+        // Details stay in server logs only — never shown to customers.
+        log.error('[anthropic]', upstream.status, raw && raw.error ? `${raw.error.type}: ${raw.error.message}` : '');
+        if (upstream.status === 429) return res.status(429).json(errBody('rate_limited', MSG_RATE));
+        if (upstream.status >= 500) return res.status(503).json(errBody('busy', MSG_BUSY));
+        return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
+      }
+
+      try {
+        runId = await store.createRun(userId, cfg.model);
+      } catch (e) {
+        log.error('[run] could not record run (continuing):', e);
+      }
+
+      res.status(200);
+      res.set({
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      });
+      res.flushHeaders();
+
+      const reader = upstream.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+
+      const forward = (block) => {
+        const dataLine = block.split('\n').find((l) => l.startsWith('data: '));
+        if (dataLine) {
+          try {
+            const ev = JSON.parse(dataLine.slice(6));
+            if (ev.type === 'message_start' && ev.message && ev.message.usage) inTok = ev.message.usage.input_tokens ?? inTok;
+            if (ev.type === 'message_delta' && ev.usage) outTok = ev.usage.output_tokens ?? outTok;
+            if (ev.type === 'error') {
+              // e.g. overloaded / billing problems that surface mid-stream
+              log.error('[anthropic] stream error:', ev.error);
+              status = 'error';
+              const type = ev.error && ev.error.type === 'overloaded_error' ? 'busy' : 'unavailable';
+              const message = type === 'busy' ? MSG_BUSY : MSG_UNAVAILABLE;
+              res.write(`event: error\ndata: ${JSON.stringify({ type: 'error', error: { type, message } })}\n\n`);
+              return;
+            }
+          } catch { /* pass non-JSON through untouched */ }
+        }
+        res.write(block + '\n\n');
+      };
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n\n')) !== -1) {
+          const block = buf.slice(0, i);
+          buf = buf.slice(i + 2);
+          if (block.trim()) forward(block.replace(/\r/g, ''));
+        }
+      }
+      if (buf.trim()) forward(buf.replace(/\r/g, ''));
+      res.end();
+    } catch (e) {
+      if (ac.signal.aborted) {
+        status = 'aborted';
+      } else {
+        status = 'error';
+        log.error('[run] stream failed:', e);
+        if (!res.headersSent) {
+          res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
+        } else if (!res.writableEnded) {
+          res.write(`event: error\ndata: ${JSON.stringify({ type: 'error', error: { type: 'unavailable', message: MSG_UNAVAILABLE } })}\n\n`);
+          res.end();
+        }
+      }
+    } finally {
+      release();
+      if (runId != null) {
+        store.finishRun(runId, { status, input_tokens: inTok, output_tokens: outTok })
+          .catch((e) => log.error('[run] finishRun failed:', e));
+      }
+    }
+  });
+
+  // ── Frontend ──────────────────────────────────────────────
+  app.use('/api', (_req, res) => res.status(404).json(errBody('not_found', 'Not found.')));
+  app.use(
+    express.static(path.join(__dirname, '..', 'public'), {
+      index: 'index.html',
+      setHeaders(res, file) {
+        if (file.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+      },
+    })
+  );
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, _req, res, _next) => {
+    if (err && err.type === 'entity.too.large') {
+      return res.status(413).json(errBody('too_large', 'That upload is too large. Try smaller or fewer attachments.'));
+    }
+    if (err && err.type === 'entity.parse.failed') {
+      return res.status(400).json(errBody('invalid_request', 'Malformed request.'));
+    }
+    log.error('[server] unhandled:', err);
+    res.status(500).json(errBody('server_error', MSG_UNAVAILABLE));
+  });
+
+  return app;
+}
