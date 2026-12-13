@@ -58,6 +58,7 @@ export async function boot(overrides = {}, { email = true } = {}) {
   const cfg = {
     ...loadConfig({}),
     nodeEnv: 'test',
+    paymentsRequired: true,
     anthropicKey: ANTHROPIC_KEY,
     appSecret: APP_SECRET,
     stripeWebhookSecret: WEBHOOK_SECRET,

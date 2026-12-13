@@ -97,6 +97,11 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
 
   async function entitlement(userId) {
     const sub = await store.getSubscription(userId);
+    if (!cfg.paymentsRequired && !isActive(sub)) {
+      // Testing mode: no payment wall. Everyone gets Pro-level access.
+      const used = await store.countRunsSince(userId, monthStartIso());
+      return { sub, paid: true, plan: 'pro', limit: (cfg.plans.pro || cfg.plans.starter).monthlyRuns, used };
+    }
     const paid = isActive(sub);
     const plan = paid ? sub.plan : null;
     const limit = paid ? (cfg.plans[plan] || cfg.plans.starter).monthlyRuns : 0;

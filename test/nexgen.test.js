@@ -44,3 +44,19 @@ test('/api/run routes through NexGen when only NexGen is configured', async () =
     assert.ok(!body.includes('nxr_sk_'));
   } finally { await ctx.close(); }
 });
+
+test('payment wall off: signed-in users are entitled; on: they are blocked', async () => {
+  const off = await boot({ paymentsRequired: false });
+  try {
+    const u = await registerAndLogin(off, 'free@x.com');
+    const me = await (await u.c.get('/api/me')).json();
+    assert.deepEqual([me.paid, me.plan], [true, 'pro']);
+    const r = await u.c.post('/api/run', { messages: [{ role: 'user', content: 'go' }] });
+    assert.equal(r.status, 200); await r.text();
+  } finally { await off.close(); }
+  const on = await boot({ paymentsRequired: true });
+  try {
+    const u = await registerAndLogin(on, 'free2@x.com');
+    assert.equal((await u.c.post('/api/run', { messages: [{ role: 'user', content: 'go' }] })).status, 402);
+  } finally { await on.close(); }
+});
