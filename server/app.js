@@ -63,6 +63,7 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
 
   // ── Stripe webhook (needs the raw body for signature verification) ─
   app.post('/api/stripe/webhook', express.raw({ type: 'application/json', limit: '1mb' }), async (req, res) => {
+    if (!stripe || !cfg.stripeWebhookSecret) return res.status(503).send('Payments not enabled');
     let event;
     try {
       event = stripe.webhooks.constructEvent(req.body, req.headers['stripe-signature'], cfg.stripeWebhookSecret);
@@ -123,6 +124,7 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
 
   // ── Stripe customer portal (update card, cancel, invoices) ─
   app.post('/api/billing/portal', requireUser, async (req, res) => {
+    if (!stripe) return res.status(404).json(errBody('no_customer', 'No billing account found for this user.'));
     try {
       const sub = await store.getSubscription(req.user.id);
       if (!sub || !sub.stripe_customer_id) {

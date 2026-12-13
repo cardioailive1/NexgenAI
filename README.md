@@ -4,7 +4,7 @@ Multi-agent AI product (Research → Analysis → Action → Quality). Node/Expr
 
 ## Deploy on Render
 1. Create a Render Postgres database; copy its **Internal Database URL**.
-2. On the web service set: `DATABASE_URL`, `APP_SECRET` (`openssl rand -hex 32`; never change later), `APP_URL`, `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and for email `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`. Or use the Blueprint (`render.yaml`), which wires the database and `APP_SECRET`.
+2. On the web service set: `DATABASE_URL`, `APP_SECRET` (`openssl rand -hex 32`; never change later), `APP_URL`, `ANTHROPIC_API_KEY`, and for email `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`. Or use the Blueprint (`render.yaml`), which wires the database and `APP_SECRET`.
 3. Remove the old `SUPABASE_*` variables; they are no longer used.
 4. Tables are created automatically on boot.
 
@@ -18,7 +18,8 @@ Admins can search users, change roles, suspend, grant/cancel plans, reset MFA, s
 ## Security
 Server-side sessions (HttpOnly cookie), scrypt passwords, lockout, CSRF origin check, optional TOTP MFA with recovery codes.
 
-## Stripe
+## Stripe (optional while testing)
+Without the Stripe keys the app runs with payments off; new users hit the payment wall and an admin grants plans from /admin.
 Payment Links must carry `client_reference_id` (the app appends the user id). Webhook endpoint: `APP_URL/api/stripe/webhook` (events `checkout.session.completed`, `customer.subscription.*`). Success redirect: `APP_URL/?checkout=success`.
 
 ## Important
