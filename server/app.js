@@ -128,6 +128,28 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
     }
   });
 
+  // ── Run history (per user, server-side) ───────────────────
+  app.get('/api/history', requireUser, async (req, res) => {
+    try { res.set('Cache-Control', 'no-store'); res.json({ items: await store.listHistory(req.user.id) }); }
+    catch (e) { log.error('[history] list failed:', e); res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE)); }
+  });
+  app.get('/api/history/:id', requireUser, async (req, res) => {
+    try {
+      if (!/^\d{1,15}$/.test(req.params.id)) return res.status(404).json(errBody('not_found', 'Not found.'));
+      const item = await store.getHistory(req.user.id, req.params.id);
+      if (!item) return res.status(404).json(errBody('not_found', 'Not found.'));
+      res.set('Cache-Control', 'no-store'); res.json(item);
+    } catch (e) { log.error('[history] get failed:', e); res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE)); }
+  });
+  app.delete('/api/history/:id', requireUser, async (req, res) => {
+    try {
+      if (!/^\d{1,15}$/.test(req.params.id)) return res.status(404).json(errBody('not_found', 'Not found.'));
+      const ok = await store.deleteHistory(req.user.id, req.params.id);
+      if (!ok) return res.status(404).json(errBody('not_found', 'Not found.'));
+      res.json({ ok: true });
+    } catch (e) { log.error('[history] delete failed:', e); res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE)); }
+  });
+
   // ── Stripe customer portal (update card, cancel, invoices) ─
   app.post('/api/billing/portal', requireUser, async (req, res) => {
     if (!stripe) return res.status(404).json(errBody('no_customer', 'No billing account found for this user.'));
@@ -199,6 +221,7 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
     let status = 'ok';
     let inTok = null;
     let outTok = null;
+    let outText = '';
 
     try {
       let upstream;
@@ -290,6 +313,7 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
         if (dataLine) {
           try {
             const ev = JSON.parse(dataLine.slice(6));
+            if (ev.type === 'content_block_delta' && ev.delta && typeof ev.delta.text === 'string' && outText.length < 200000) outText += ev.delta.text;
             if (ev.type === 'message_start' && ev.message && ev.message.usage) inTok = ev.message.usage.input_tokens ?? inTok;
             if (ev.type === 'message_delta' && ev.usage) outTok = ev.usage.output_tokens ?? outTok;
             if (ev.type === 'error') {
@@ -334,6 +358,12 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
       }
     } finally {
       release();
+      if (status === 'ok' && outText.trim()) {
+        const last = [...parsed.messages].reverse().find((m) => m.role === 'user');
+        const c = last && last.content;
+        const q = (typeof c === 'string' ? c : Array.isArray(c) ? c.filter((b) => b && b.type === 'text').map((b) => b.text).join(' ') : '') || '(attachment)';
+        store.addHistory(userId, q.slice(0, 2000), outText).catch((e) => log.error('[run] history save failed:', e));
+      }
       if (runId != null) {
         store.finishRun(runId, { status, input_tokens: inTok, output_tokens: outTok })
           .catch((e) => log.error('[run] finishRun failed:', e));

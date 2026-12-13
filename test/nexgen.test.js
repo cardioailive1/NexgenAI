@@ -81,3 +81,25 @@ test('nxr_sk_ keys use the console endpoint and its JSON reply is streamed to th
     assert.equal(e.status, 503); assert.ok(eb.includes('support@corverxis.com')); assert.ok(!/credit|balance/i.test(eb));
   } finally { await ctx.close(); }
 });
+
+test('run history: saved per user server-side, private, deletable', async () => {
+  const ctx = await boot({ paymentsRequired: false });
+  try {
+    const a = await registerAndLogin(ctx, 'ha@x.com');
+    const b = await registerAndLogin(ctx, 'hb@x.com');
+    const r = await a.c.post('/api/run', { messages: [{ role: 'user', content: 'Plan my launch' }] });
+    await r.text(); await new Promise((x) => setTimeout(x, 60));
+    const list = await (await a.c.get('/api/history')).json();
+    assert.equal(list.items.length, 1);
+    assert.equal(list.items[0].query, 'Plan my launch');
+    const one = await (await a.c.get('/api/history/' + list.items[0].id)).json();
+    assert.match(one.content, /RESEARCH_AGENT/);
+    assert.equal((await b.c.get('/api/history/' + list.items[0].id)).status, 404);   // other users can't read it
+    assert.deepEqual((await (await b.c.get('/api/history')).json()).items, []);
+    assert.equal((await b.c.req('DELETE', '/api/history/' + list.items[0].id)).status, 404);
+    assert.equal((await a.c.req('DELETE', '/api/history/' + list.items[0].id)).status, 200);
+    assert.deepEqual((await (await a.c.get('/api/history')).json()).items, []);
+    const anon = client(ctx.base);
+    assert.equal((await anon.get('/api/history')).status, 401);
+  } finally { await ctx.close(); }
+});

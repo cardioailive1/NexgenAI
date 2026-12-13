@@ -72,6 +72,15 @@ create table if not exists runs (
 );
 create index if not exists runs_user_created_idx on runs (user_id, created_at);
 
+create table if not exists run_history (
+  id         bigserial primary key,
+  user_id    uuid not null references users(id) on delete cascade,
+  query      text not null,
+  content    text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists run_history_user_idx on run_history (user_id, created_at);
+
 create table if not exists stripe_events (
   id         text primary key,
   type       text,
