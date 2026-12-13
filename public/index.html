@@ -2071,8 +2071,10 @@ function renderAgents() {
   };
 }
 
+var _aglId = null;
 function showAgentDetail(id) {
   var a = AGENTS.find(function(x){ return x.id === id; }); if (!a) return;
+  _aglId = id;
   var m = document.getElementById('aglModal'); if (!m) return;
   var s = function(eid, v, html){ var e=document.getElementById(eid); if(e) e[html?'innerHTML':'textContent']=v; };
   var icon = document.getElementById('aglModalIcon');
@@ -2091,13 +2093,15 @@ function showAgentDetail(id) {
 }
 
 function deployAgent(id) {
+  id = id || _aglId;   // the modal's button passes no id
   var a = AGENTS.find(function(x){ return x.id === id; }); if (!a) return;
   closePanel();
   closeAglModal && closeAglModal();
   var prompt = 'Run the ' + a.name + ' (' + a.role + '): ' + a.desc + '. Demonstrate its full capabilities including: ' + (a.caps||[]).slice(0,3).join(', ') + '.';
   var inp = document.getElementById('prompt');
   if (inp) { inp.value = prompt; inp.focus(); }
-  showToast(a.icon + ' ' + a.name + ' loaded \u2014 press Run to deploy');
+  showToast(a.icon + ' ' + a.name + ' deploying\u2026');
+  runTask();   // deploy = start the run now
 }
 
 // ── INTEGRATIONS PANEL ─────────────────────────
