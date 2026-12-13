@@ -3,7 +3,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { nexgenToAnthropic } from './nexgen.js';
+import { nexgenToAnthropic, isConsoleKey, jsonToAnthropicStream } from './nexgen.js';
 import { isActive, monthStartIso, nextMonthStartIso, handleStripeEvent } from './billing.js';
 import { validateRunBody } from './validate.js';
 import { createAuthRouter, createAdminGuard, csrfGuard, makeRequireUser } from './auth.js';
@@ -203,7 +203,14 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
     try {
       let upstream;
       try {
-        if (useNexgen) {
+        if (useNexgen && isConsoleKey(cfg.nexgenKey)) {
+          upstream = await fetchImpl(`${cfg.nexgenBaseUrl}/v1/console/chat/completions`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-api-key': cfg.nexgenKey },
+            body: JSON.stringify({ max_tokens: cfg.maxOutputTokens, system: SYSTEM_PROMPT, messages: parsed.messages }),
+            signal: ac.signal,
+          });
+        } else if (useNexgen) {
           upstream = await fetchImpl(`${cfg.nexgenBaseUrl}/v1/chat/stream`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', 'x-api-key': cfg.nexgenKey },
@@ -248,6 +255,15 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
         return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
       }
 
+      let upstreamJson = null;
+      if (useNexgen && isConsoleKey(cfg.nexgenKey)) {
+        upstreamJson = await upstream.json().catch(() => null);
+        if (!upstreamJson) {
+          log.error('[nexgen] console reply was not JSON');
+          return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
+        }
+      }
+
       try {
         runId = await store.createRun(userId, cfg.model);
       } catch (e) {
@@ -263,7 +279,9 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
       });
       res.flushHeaders();
 
-      const reader = (useNexgen ? nexgenToAnthropic(upstream.body) : upstream.body).getReader();
+      const reader = (useNexgen
+        ? (isConsoleKey(cfg.nexgenKey) ? jsonToAnthropicStream(upstreamJson) : nexgenToAnthropic(upstream.body))
+        : upstream.body).getReader();
       const dec = new TextDecoder();
       let buf = '';
 

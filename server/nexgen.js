@@ -68,3 +68,24 @@ export function nexgenToAnthropic(body) {
     cancel() { return reader.cancel(); },
   });
 }
+
+/** nxr_sk_ keys work on the console endpoint, which returns one complete JSON reply (no streaming). */
+export const isConsoleKey = (k) => typeof k === 'string' && k.startsWith('nxr_sk_');
+
+export function jsonToAnthropicStream(data) {
+  const text = String((data && data.content && data.content[0] && data.content[0].text)
+    ?? (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) ?? '');
+  const u = (data && data.usage) || {};
+  const inTok = u.input_tokens ?? u.prompt_tokens ?? 0;
+  const outTok = u.output_tokens ?? u.completion_tokens ?? 0;
+  const out = [
+    ev('message_start', { message: { usage: { input_tokens: inTok, output_tokens: 0 } } }),
+    ev('content_block_start', { index: 0, content_block: { type: 'text', text: '' } }),
+  ];
+  // emit in slices so the UI still renders progressively
+  for (let i = 0; i < text.length; i += 400) {
+    out.push(ev('content_block_delta', { index: 0, delta: { type: 'text_delta', text: text.slice(i, i + 400) } }));
+  }
+  out.push(ev('content_block_stop', { index: 0 }), ev('message_delta', { delta: { stop_reason: 'end_turn' }, usage: { output_tokens: outTok } }), ev('message_stop', {}));
+  return new ReadableStream({ start(c) { out.forEach((x) => c.enqueue(enc.encode(x))); c.close(); } });
+}
