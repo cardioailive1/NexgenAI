@@ -19,6 +19,7 @@ Admins can search users, change roles, suspend, grant/cancel plans, reset MFA, s
 Server-side sessions (HttpOnly cookie), scrypt passwords, lockout, CSRF origin check, optional TOTP MFA with recovery codes.
 
 ## Stripe (optional while testing)
+The payment wall is OFF until `STRIPE_SECRET_KEY` is set (every signed-in user gets Pro access). Force with `REQUIRE_PAYMENT=true|false`.
 Without the Stripe keys the app runs with payments off; new users hit the payment wall and an admin grants plans from /admin.
 Payment Links must carry `client_reference_id` (the app appends the user id). Webhook endpoint: `APP_URL/api/stripe/webhook` (events `checkout.session.completed`, `customer.subscription.*`). Success redirect: `APP_URL/?checkout=success`.
 

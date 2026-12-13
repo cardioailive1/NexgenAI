@@ -31,6 +31,8 @@ export function loadConfig(env = process.env) {
       (env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
     ),
 
+    // Payment wall: ON when Stripe is configured (override with REQUIRE_PAYMENT=true|false).
+    paymentsRequired: env.REQUIRE_PAYMENT ? /^(1|true|yes|on)$/i.test(env.REQUIRE_PAYMENT) : !!env.STRIPE_SECRET_KEY,
     stripeSecretKey: env.STRIPE_SECRET_KEY || '',
     stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET || '',
 
