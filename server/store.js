@@ -177,6 +177,29 @@ export function createStore(pool) {
       [runId, p.status, p.input_tokens ?? null, p.output_tokens ?? null]
     ),
 
+    // ── Per-user run history (what the person asked and got back) ──
+    async addHistory(userId, query, content, keep = 100) {
+      await q('insert into run_history (user_id, query, content) values ($1, $2, $3)', [userId, query, content]);
+      const { rows } = await pool.query('select id from run_history where user_id = $1 order by id desc', [userId]);
+      const old = rows.slice(keep).map((r) => r.id);
+      for (const id of old) await q('delete from run_history where id = $1', [id]);
+    },
+    async listHistory(userId, limit = 100) {
+      const { rows } = await pool.query(
+        'select id, query, content, created_at from run_history where user_id = $1 order by id desc', [userId]);
+      return rows.slice(0, limit).map((r) => ({ id: String(r.id), query: r.query, snippet: r.content.slice(0, 140), created_at: r.created_at }));
+    },
+    async getHistory(userId, id) {
+      const { rows } = await pool.query('select id, query, content, created_at from run_history where id = $1 and user_id = $2', [id, userId]);
+      return rows[0] ? { id: String(rows[0].id), query: rows[0].query, content: rows[0].content, created_at: rows[0].created_at } : null;
+    },
+    async deleteHistory(userId, id) {
+      const { rows } = await pool.query('select id from run_history where id = $1 and user_id = $2', [id, userId]);
+      if (!rows[0]) return false;
+      await q('delete from run_history where id = $1 and user_id = $2', [id, userId]);
+      return true;
+    },
+
     /** Idempotency for Stripe webhooks. Returns true if this event is new. */
     async claimStripeEvent(eventId, type) {
       try {

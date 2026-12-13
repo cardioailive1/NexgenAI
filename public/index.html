@@ -1948,28 +1948,52 @@ function showHistory() {
     document.body.appendChild(modal);
   }
   loadSaved();
-  var items = _savedOutputs.length ? _savedOutputs.map(function(s,i){
+  var btnLoad = 'padding:4px 11px;background:var(--accent);color:var(--black);border:none;border-radius:5px;font-family:var(--fm);font-size:8px;font-weight:700;cursor:pointer';
+  var btnDel  = 'padding:4px 11px;background:transparent;border:1px solid rgba(255,107,107,.3);color:rgba(255,107,107,.7);border-radius:5px;font-family:var(--fm);font-size:8px;cursor:pointer';
+  var empty = function(t){ return '<div style="text-align:center;padding:24px;font-family:var(--fm);font-size:12px;color:var(--muted)">' + t + '</div>'; };
+  var head  = function(t){ return '<div style="font-family:var(--fm);font-size:9px;letter-spacing:1px;color:var(--muted);margin:6px 0 9px">' + t + '</div>'; };
+  var card = function(title, date, snippet, loadAttr, delAttr){
     return '<div style="padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:9px">'
-      + '<div style="display:flex;justify-content:space-between;margin-bottom:5px">'
-        + '<div style="font-size:13px;font-weight:600;color:var(--fg)">' + esc((s.query||'').slice(0,70)) + '</div>'
-        + '<div style="font-family:var(--fm);font-size:8px;color:var(--muted)">' + new Date(s.savedAt).toLocaleDateString() + '</div>'
+      + '<div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:5px">'
+        + '<div style="font-size:13px;font-weight:600;color:var(--fg)">' + esc((title||'').slice(0,70)) + '</div>'
+        + '<div style="font-family:var(--fm);font-size:8px;color:var(--muted);white-space:nowrap">' + esc(new Date(date).toLocaleString()) + '</div>'
       + '</div>'
-      + '<div style="font-size:11.5px;color:var(--dim);margin-bottom:9px">' + esc((s.content||'').slice(0,100)) + '…</div>'
-      + '<div style="display:flex;gap:6px">'
-        + '<button data-hi="' + i + '" onclick="loadHistory(this.dataset.hi)" style="padding:4px 11px;background:var(--accent);color:var(--black);border:none;border-radius:5px;font-family:var(--fm);font-size:8px;font-weight:700;cursor:pointer">Load</button>'
-        + '<button data-hi="' + i + '" onclick="delHistory(this.dataset.hi)" style="padding:4px 11px;background:transparent;border:1px solid rgba(255,107,107,.3);color:rgba(255,107,107,.7);border-radius:5px;font-family:var(--fm);font-size:8px;cursor:pointer">Delete</button>'
+      + '<div style="font-size:11.5px;color:var(--dim);margin-bottom:9px">' + esc((snippet||'').slice(0,100)) + '…</div>'
+      + '<div style="display:flex;gap:6px"><button ' + loadAttr + ' style="' + btnLoad + '">Load</button><button ' + delAttr + ' style="' + btnDel + '">Delete</button></div>'
+    + '</div>';
+  };
+  var render = function(runs, err){
+    var runHtml = err ? empty(esc(err)) : (runs.length ? runs.map(function(r){
+      return card(r.query, r.created_at, r.snippet, 'data-rid="' + esc(r.id) + '" onclick="loadRunHistory(this.dataset.rid)"', 'data-rid="' + esc(r.id) + '" onclick="delRunHistory(this.dataset.rid)"');
+    }).join('') : empty('No runs yet. Your tasks will appear here automatically.'));
+    var savedHtml = _savedOutputs.length ? head('SAVED ON THIS DEVICE') + _savedOutputs.map(function(s,i){
+      return card(s.query, s.savedAt, s.content, 'data-hi="' + i + '" onclick="loadHistory(this.dataset.hi)"', 'data-hi="' + i + '" onclick="delHistory(this.dataset.hi)"');
+    }).join('') : '';
+    modal.innerHTML = '<div style="background:var(--surface);border:1px solid var(--border2);border-radius:14px;max-width:580px;width:100%;max-height:80vh;display:flex;flex-direction:column">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)">'
+        + '<div style="font-family:var(--fm);font-size:11px;font-weight:700;color:var(--fg)">💾 History</div>'
+        + '<button onclick="closeHistoryModal()" style="background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer">✕</button>'
       + '</div>'
-    + '</div>';
-  }).join('') : '<div style="text-align:center;padding:32px;font-family:var(--fm);font-size:12px;color:var(--muted)">No saved outputs yet</div>';
-
-  modal.innerHTML = '<div style="background:var(--surface);border:1px solid var(--border2);border-radius:14px;max-width:580px;width:100%;max-height:80vh;display:flex;flex-direction:column">'
-    + '<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)">'
-      + '<div style="font-family:var(--fm);font-size:11px;font-weight:700;color:var(--fg)">💾 Saved Outputs</div>'
-      + '<button onclick="closeHistoryModal()" style="background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer">✕</button>'
-    + '</div>'
-    + '<div style="overflow-y:auto;padding:14px 20px">' + items + '</div>'
-    + '</div>';
+      + '<div style="overflow-y:auto;padding:14px 20px">' + head('YOUR RUNS') + runHtml + savedHtml + '</div>'
+      + '</div>';
+  };
+  render([], null);
   modal.style.display = 'flex';
+  window.naApi('GET', '/api/history').then(function(r){
+    if (r.ok) render((r.data && r.data.items) || [], null);
+    else render([], r.status === 401 ? 'Sign in to see your history.' : 'Could not load your history. Please try again.');
+  });
+}
+
+function loadRunHistory(id) {
+  window.naApi('GET', '/api/history/' + encodeURIComponent(id)).then(function(r){
+    if (!r.ok) { showToast('Could not load that run'); return; }
+    _output = r.data.content; _query = r.data.query;
+    showOutput(); closeHistoryModal(); showToast('Run loaded ✓');
+  });
+}
+function delRunHistory(id) {
+  window.naApi('DELETE', '/api/history/' + encodeURIComponent(id)).then(function(){ showHistory(); });
 }
 
 function closeHistoryModal() { var m=document.getElementById('historyModal'); if(m) m.style.display='none'; }
