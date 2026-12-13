@@ -28,7 +28,7 @@ test('NexGen error event and truncated stream become error events', async () => 
 import { boot, client, registerAndLogin, grantPlan, upstreamResponse } from './helpers.js';
 
 test('/api/run routes through NexGen when only NexGen is configured', async () => {
-  const ctx = await boot({ anthropicKey: '', nexgenKey: 'nxr_sk_TEST', nexgenBaseUrl: 'https://nexgen.test' });
+  const ctx = await boot({ anthropicKey: '', nexgenKey: 'nxg-TEST', nexgenBaseUrl: 'https://nexgen.test' });
   try {
     const u = await registerAndLogin(ctx, 'ng@x.com');
     await grantPlan(ctx, u.user.id, 'pro');
@@ -40,8 +40,8 @@ test('/api/run routes through NexGen when only NexGen is configured', async () =
     assert.match(body, /message_stop/);
     const call = ctx.upstreamCalls.at(-1);
     assert.equal(call.url, 'https://nexgen.test/v1/chat/stream');
-    assert.equal(call.init.headers['x-api-key'], 'nxr_sk_TEST');
-    assert.ok(!body.includes('nxr_sk_'));
+    assert.equal(call.init.headers['x-api-key'], 'nxg-TEST');
+    assert.ok(!body.includes('nxg-'));
   } finally { await ctx.close(); }
 });
 
@@ -59,4 +59,25 @@ test('payment wall off: signed-in users are entitled; on: they are blocked', asy
     const u = await registerAndLogin(on, 'free2@x.com');
     assert.equal((await u.c.post('/api/run', { messages: [{ role: 'user', content: 'go' }] })).status, 402);
   } finally { await on.close(); }
+});
+
+
+test('nxr_sk_ keys use the console endpoint and its JSON reply is streamed to the UI', async () => {
+  const ctx = await boot({ anthropicKey: '', nexgenKey: 'nxr_sk_TEST', nexgenBaseUrl: 'https://nexgen.test' });
+  try {
+    const u = await registerAndLogin(ctx, 'con@x.com'); await grantPlan(ctx, u.user.id, 'pro');
+    ctx.nextUpstream = () => new Response(JSON.stringify({ content: [{ text: '## RESEARCH_AGENT\nhi there' }], usage: { input_tokens: 5, output_tokens: 9 } }), { status: 200, headers: { 'content-type': 'application/json' } });
+    const r = await u.c.post('/api/run', { messages: [{ role: 'user', content: 'go' }] });
+    const body = await r.text();
+    assert.equal(r.status, 200);
+    assert.match(body, /hi there/); assert.match(body, /message_stop/);
+    const call = ctx.upstreamCalls.at(-1);
+    assert.equal(call.url, 'https://nexgen.test/v1/console/chat/completions');
+    assert.equal(call.init.headers['x-api-key'], 'nxr_sk_TEST');
+    // NexGen errors (string body, e.g. no credits) never reach the customer
+    ctx.nextUpstream = () => new Response(JSON.stringify({ error: 'This organization has no remaining credit balance.' }), { status: 402 });
+    const e = await u.c.post('/api/run', { messages: [{ role: 'user', content: 'go' }] });
+    const eb = await e.text();
+    assert.equal(e.status, 503); assert.ok(eb.includes('support@corverxis.com')); assert.ok(!/credit|balance/i.test(eb));
+  } finally { await ctx.close(); }
 });
