@@ -234,14 +234,15 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
         }
       } catch (e) {
         if (ac.signal.aborted) return;
-        log.error('[run] upstream request failed:', e);
+        log.error(`[run] upstream request failed (${useNexgen ? cfg.nexgenBaseUrl : cfg.anthropicBaseUrl}):`, e && e.cause ? `${e.message}: ${e.cause.code || e.cause.message}` : e);
         return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
       }
 
       if (!upstream.ok) {
         const raw = await upstream.json().catch(() => ({}));
         // Details stay in server logs only — never shown to customers.
-        log.error('[anthropic]', upstream.status, raw && raw.error ? `${raw.error.type}: ${raw.error.message}` : '');
+        const detail = raw && raw.error ? `${raw.error.type || ''}: ${raw.error.message || (typeof raw.error === 'string' ? raw.error : '')}` : '(no JSON body)';
+        log.error(`[${useNexgen ? 'nexgen' : 'anthropic'}] upstream ${upstream.status} ${detail}`);
         if (upstream.status === 429) return res.status(429).json(errBody('rate_limited', MSG_RATE));
         if (upstream.status >= 500) return res.status(503).json(errBody('busy', MSG_BUSY));
         return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
