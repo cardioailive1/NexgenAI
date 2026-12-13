@@ -52,8 +52,6 @@ const REQUIRED = [
   ['anthropicKey', 'ANTHROPIC_API_KEY'],
   ['databaseUrl', 'DATABASE_URL'],
   ['appSecret', 'APP_SECRET'],
-  ['stripeSecretKey', 'STRIPE_SECRET_KEY'],
-  ['stripeWebhookSecret', 'STRIPE_WEBHOOK_SECRET'],
 ];
 
 export function assertConfig(cfg) {

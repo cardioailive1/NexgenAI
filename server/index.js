@@ -12,7 +12,10 @@ const pool = createPool(cfg);
 await migrate(pool); // creates / updates tables on every boot (idempotent)
 
 const store = createStore(pool);
-const stripe = new Stripe(cfg.stripeSecretKey);
+const stripe = cfg.stripeSecretKey ? new Stripe(cfg.stripeSecretKey) : null;
+if (!stripe || !cfg.stripeWebhookSecret) {
+  console.warn('[config] Stripe not configured: payments are OFF. Grant plans from the admin panel.');
+}
 const mailer = cfg.emailEnabled ? createMailer(cfg) : nullMailer;
 
 if (!cfg.emailEnabled) {
