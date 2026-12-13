@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>NexAgent Studio — Corverxis Technologies</title>
+<title>NexGen AI — Corverxis Technologies</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet"/>
 <style>
@@ -202,7 +202,6 @@ textarea#prompt:focus{border-color:var(--border2)}
 .agl-modal-box{background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:14px;max-width:600px;width:100%;max-height:88vh;overflow-y:auto}
 
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -210,7 +209,7 @@ textarea#prompt:focus{border-color:var(--border2)}
 <nav class="nav">
   <a class="nav-brand" href="nexagent.html">
     <div class="nav-logo" style="display:flex;align-items:center"><svg width="22" height="22" viewBox="0 0 28 28" fill="none"><polygon points="14,2 24,7.5 24,20.5 14,26 4,20.5 4,7.5" stroke="#00C8FF" stroke-width="1.5" fill="none"/><polygon points="14,7 20,10.5 20,17.5 14,21 8,17.5 8,10.5" stroke="#00C8FF" stroke-width="1" fill="none" opacity=".6"/><circle cx="14" cy="14" r="2.5" fill="#00C8FF"/><line x1="14" y1="2" x2="14" y2="7" stroke="#00C8FF" stroke-width="1" opacity=".5"/><line x1="4" y1="7.5" x2="8" y2="10.5" stroke="#00C8FF" stroke-width="1" opacity=".5"/></svg></div>
-    <div class="nav-name">NexAgent <span>Studio</span></div>
+    <div class="nav-name">NexGen <span>AI</span></div>
   </a>
   <span class="nav-badge">NexGen AI</span>
   <div style="display:flex;align-items:center;gap:7px;margin-left:auto">
@@ -221,6 +220,7 @@ textarea#prompt:focus{border-color:var(--border2)}
     <button class="nav-btn ghost" onclick="clearWorkspace()">Clear</button>
     <a class="nav-btn ghost" href="nexagent.html">&#x2190; Back</a>
     <button id="naMFANavBtn" onclick="document.getElementById('nxMFASettings').style.display='flex';nxMFALoadStatus();" style="display:none;padding:5px 12px;background:transparent;border:1px solid rgba(0,200,255,.2);color:#00C8FF;border-radius:6px;font-family:monospace;font-size:9px;cursor:pointer" title="Security &amp; MFA">&#x1F512; MFA</button>
+    <button id="naAdminBtn" class="nav-btn ghost" style="display:none" onclick="location.href='/admin'">Admin</button>
     <button id="naSignInBtn" onclick="showNAAuth('up')" class="nav-btn primary">Get Access</button>
     <button id="naUserPill" onclick="signOut()" style="display:none;padding:5px 13px;background:transparent;border:1px solid rgba(0,200,255,.2);color:var(--accent,#00C8FF);border-radius:6px;font-family:monospace;font-size:9px;cursor:pointer" title="Click to sign out"></button>
   </div>
@@ -303,14 +303,14 @@ textarea#prompt:focus{border-color:var(--border2)}
         <div class="ws-dot" style="background:#FFB84D"></div>
         <div class="ws-dot" style="background:var(--accent)"></div>
       </div>
-      <span style="font-family:var(--fm);font-size:9px;color:var(--muted);flex:1">NexAgent Studio &middot; <span style="color:var(--dim)">corverxis-prod</span></span>
+      <span style="font-family:var(--fm);font-size:9px;color:var(--muted);flex:1">NexGen AI &middot; <span style="color:var(--dim)">corverxis-prod</span></span>
       <span id="wsStatus" style="font-family:var(--fm);font-size:8.5px;color:var(--accent)">NexGen AI Ready</span>
     </div>
     <!-- Feed -->
     <div class="feed" id="feed">
       <div class="welcome" id="welcome">
         <div style="font-size:40px">&#x26A1;</div>
-        <div style="font-size:15px;font-weight:700;color:var(--fg)">NexAgent Studio</div>
+        <div style="font-size:15px;font-weight:700;color:var(--fg)">NexGen AI</div>
         <div style="font-size:12.5px;color:var(--dim);max-width:360px;line-height:1.75">Select a quick task, browse agents, or type any prompt. Your 4-agent pipeline streams live results you can export instantly.</div>
         <div class="agent-chips">
           <span class="chip">&#x1F50D; Research</span>
@@ -377,7 +377,7 @@ textarea#prompt:focus{border-color:var(--border2)}
   <div style="background:var(--surface);border:1px solid rgba(0,200,255,.25);border-radius:16px;padding:36px;max-width:820px;width:100%;text-align:center;max-height:90vh;overflow-y:auto">
     <div style="font-size:40px;margin-bottom:12px">&#x26A1;</div>
     <div style="font-family:var(--fm);font-size:9px;color:var(--accent);letter-spacing:3px;text-transform:uppercase;margin-bottom:8px">Choose Your Plan</div>
-    <div style="font-size:20px;font-weight:700;color:var(--fg);margin-bottom:8px">Upgrade NexAgent Studio</div>
+    <div style="font-size:20px;font-weight:700;color:var(--fg);margin-bottom:8px">Upgrade NexGen AI</div>
     <div style="font-size:13px;color:var(--dim);line-height:1.7;margin-bottom:24px">Pick a plan to start running NexGen AI agents.</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;text-align:left">
       <div style="background:var(--panel);border:1px solid rgba(0,200,255,.15);border-radius:10px;padding:18px">
@@ -578,7 +578,7 @@ textarea#prompt:focus{border-color:var(--border2)}
         onmouseover="this.style.borderColor='rgba(0,200,255,.35)'" onmouseout="this.style.borderColor=''">
         <div class="na-step-num">3</div>
         <h4>Select Your Agents</h4>
-        <p>Choose from 40+ pre-built specialist agents or build custom ones with the NexAgent SDK in Python or TypeScript.</p>
+        <p>Choose from 40+ pre-built specialist agents or build custom ones with the NexGen AI SDK in Python or TypeScript.</p>
         <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
           <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">Research Agent</span>
           <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">Analysis Agent</span>
@@ -611,7 +611,7 @@ textarea#prompt:focus{border-color:var(--border2)}
         onmouseover="this.style.borderColor='rgba(0,200,255,.35)'" onmouseout="this.style.borderColor=''">
         <div class="na-step-num">5</div>
         <h4>Ship & Monitor</h4>
-        <p>Deploy via the NexAgent SDK or REST API. Real-time dashboards show every agent action, cost, and outcome with full audit trail.</p>
+        <p>Deploy via the NexGen AI SDK or REST API. Real-time dashboards show every agent action, cost, and outcome with full audit trail.</p>
         <div style="margin-top:12px;background:rgba(0,200,255,.04);border:1px solid rgba(0,200,255,.1);border-radius:6px;padding:10px 12px;font-family:var(--font-m)">
           <div style="font-size:8.5px;color:var(--muted);margin-bottom:5px">Deploy in 3 lines:</div>
           <code style="font-size:11px;color:#7DE8F8">pip install nexagent-sdk</code><br>
@@ -665,7 +665,7 @@ textarea#prompt:focus{border-color:var(--border2)}
       <div class="int-custom-icon">🔧</div>
       <div>
         <div style="font-family:var(--font-d);font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px">Don't see yours? Build it in minutes.</div>
-        <div style="font-size:13px;color:var(--muted);font-weight:300">The NexAgent SDK lets you create custom tool integrations with a simple Python or TypeScript interface. Any API becomes an agent tool in under 30 minutes.</div>
+        <div style="font-size:13px;color:var(--muted);font-weight:300">The NexGen AI SDK lets you create custom tool integrations with a simple Python or TypeScript interface. Any API becomes an agent tool in under 30 minutes.</div>
       </div>
       <button onclick="openSdkDocs()" class="btn-ghost" style="white-space:nowrap;font-size:10px;padding:10px 20px;flex-shrink:0">View SDK Docs →</button>
     </div>
@@ -711,8 +711,8 @@ textarea#prompt:focus{border-color:var(--border2)}
 </div>
 
 <script>
-// ── SUPABASE AUTH CHECK ────────────────────────────────
-// Supabase instance created in auth module below
+// ── AUTH ───────────────────────────────────────────────
+// Sessions are HttpOnly cookies managed by our backend; see the auth module below.
 
 
 
@@ -1080,7 +1080,7 @@ const AGENTS = [
    tags:['PowerPoint','Slides','Presentations','Decks','Pitch'],
    metrics:[{n:'15min',l:'Full Deck Draft'},{n:'20+',l:'Slide Templates'},{n:'3x',l:'Faster than Manual'}],
    deploy:'PowerPoint · Google Slides · Gamma',
-   prompt:'Create a 12-slide investor pitch deck for NexAgent Studio covering problem, solution, market size, product demo, business model, traction, team, and funding ask.'},
+   prompt:'Create a 12-slide investor pitch deck for NexGen AI covering problem, solution, market size, product demo, business model, traction, team, and funding ask.'},
 
   {id:'a44',icon:'📚',bg:'rgba(200,150,255,0.1)',cat:'Creative',status:'live',
    name:'Knowledge Base Agent',role:'Organisational Intelligence',
@@ -1276,7 +1276,7 @@ const INTS_DATA = [
    triggers:['Lead score threshold','Form filled','Email clicked','Campaign launched'],
    auth:['OAuth 2.0','Client Credentials'],setup:'Marketo REST API · 15 min setup'},
   {id:'i35',icon:'🐒',name:'Mailchimp',cat:'Marketing',
-   desc:'Automate Mailchimp email campaigns, audience management, and performance reporting with NexAgent agents.',
+   desc:'Automate Mailchimp email campaigns, audience management, and performance reporting with NexGen AI agents.',
    actions:['Create and send campaigns','Manage audience segments and tags','Pull open/click analytics','Add or update subscribers'],
    triggers:['Campaign sent','Subscriber added','Unsubscribe event','Automation step triggered'],
    auth:['OAuth 2.0','API Key'],setup:'Mailchimp OAuth · 5 min setup'},
@@ -1362,7 +1362,7 @@ const INTS_DATA = [
    auth:['Password','TLS Certificates'],setup:'Redis connection string · 5 min setup'},
   // AI & ML
   {id:'i51',icon:'⚫',name:'OpenAI',cat:'AI & ML',
-   desc:'Use GPT-4o, o3, and DALL·E as underlying reasoning and generation engines within NexAgent workflows.',
+   desc:'Use GPT-4o, o3, and DALL·E as underlying reasoning and generation engines within NexGen AI workflows.',
    actions:['Run GPT-4o completions and function calls','Generate images with DALL·E','Create and query vector embeddings','Run fine-tuned model inference'],
    triggers:['Tool call response','Structured output returned','Token budget alert'],
    auth:['API Key'],setup:'OpenAI API Key · 2 min setup'},
@@ -1450,21 +1450,14 @@ window._naPlan = null;
 
 function isPaidUser() { return !!(window._naPlan && window._naPlan.paid); }
 
-async function naAuthHeader() {
-  var sb = window._naSB && window._naSB();
-  if (!sb) return {};
-  var r = await sb.auth.getSession();
-  var t = r && r.data && r.data.session && r.data.session.access_token;
-  return t ? { Authorization: 'Bearer ' + t } : {};
-}
-
 async function refreshPlan() {
   try {
-    var h = await naAuthHeader();
-    if (!h.Authorization) { window._naPlan = null; updatePlanBar(); return null; }
-    var r = await fetch('/api/me', { headers: h, cache: 'no-store' });
+    var r = await fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' });
+    if (r.status === 401) { window._naPlan = null; updatePlanBar(); return null; }
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    window._naPlan = await r.json();
+    var j = await r.json();
+    window._naPlan = j;
+    if (j.user) window._naUser = j.user;
   } catch (e) { /* keep the previous state on transient failures */ }
   updatePlanBar();
   return window._naPlan;
@@ -1500,7 +1493,7 @@ function goCheckout(plan, url) {
 
 async function openBilling() {
   try {
-    var r = await fetch('/api/billing/portal', { method: 'POST', headers: await naAuthHeader() });
+    var r = await fetch('/api/billing/portal', { method: 'POST', credentials: 'same-origin' });
     var j = await r.json().catch(function () { return {}; });
     if (r.ok && j.url) { window.location.href = j.url; return; }
     showToast((j.error && j.error.message) || 'Could not open billing. Please contact support@corverxis.com');
@@ -1725,15 +1718,10 @@ async function runTask() {
   try {
     // NexGen AI — runs on our server; the API key never reaches the browser.
     var __msgs = buildMessages(userText);
-    var __auth = await naAuthHeader();
-    if (!__auth.Authorization) {
-      if (window.showNAAuth) showNAAuth('in');
-      throw new Error('Please sign in to continue.');
-    }
-
     var resp = await fetch('/api/run', {
       method: 'POST',
-      headers: Object.assign({ 'content-type': 'application/json' }, __auth),
+      headers: { 'content-type': 'application/json' },
+      credentials: 'same-origin',
       body: JSON.stringify({ messages: __msgs }),
     });
     if (!resp.ok) {
@@ -1911,7 +1899,7 @@ function dlPdf() {
   var w = window.open('','_blank'); if (!w) { showToast('Popup blocked'); return; }
   var css = 'body{font-family:Georgia,serif;max-width:800px;margin:40px auto;color:#111;line-height:1.8;font-size:12pt}h1{font-size:20pt;border-bottom:2px solid #00C8FF;padding-bottom:6pt}h2{font-size:16pt;margin-top:20pt}h3{font-size:10pt;text-transform:uppercase;color:#0099CC;letter-spacing:1pt}blockquote{border-left:3pt solid #00C8FF;padding:6pt 10pt;background:#f0f8ff}@media print{body{margin:0}}';
   w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>' + css + '<\/st'+'yle><\/he'+'ad><body>'
-    + '<div style="border-bottom:2pt solid #0F2645;padding-bottom:10pt;margin-bottom:14pt"><p style="font-size:18pt;font-weight:700;color:#0F2645;margin:0">NexAgent</p><p style="font-size:9pt;color:#888;margin:3pt 0">Powered by NexGen AI · Corverxis Technologies</p></div>'
+    + '<div style="border-bottom:2pt solid #0F2645;padding-bottom:10pt;margin-bottom:14pt"><p style="font-size:18pt;font-weight:700;color:#0F2645;margin:0">NexGen AI</p><p style="font-size:9pt;color:#888;margin:3pt 0">Powered by NexGen AI · Corverxis Technologies</p></div>'
     + '<p style="background:#f0f8ff;border-left:3pt solid #0099CC;padding:6pt 10pt;font-style:italic"><strong>Task:</strong> ' + esc(_query) + '</p>'
     + mdRender(t) + '<\/bo'+'dy><\/ht'+'ml>');
   w.document.close(); w.focus();
@@ -1924,7 +1912,7 @@ function dlWord() {
   var body = t.replace(/&/g,'\u0026').replace(/</g,'\u003C').replace(/>/g,'\u003E')
     .replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h1>$1</h1>')
     .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/^- (.+)$/gm,'<li>$1</li>').replace(/\n\n/g,'</p><p>');
-  var html = '<html><head><meta charset="UTF-8"><style>body{font-family:Calibri,Arial;font-size:11pt}h1{font-size:18pt}h2{font-size:14pt}h3{font-size:10pt;text-transform:uppercase}<\/st'+'yle><\/he'+'ad><body><h1>NexAgent Output</h1><p><em>Task: ' + esc(_query) + '</em></p><p>' + body + '</p><\/bo'+'dy><\/ht'+'ml>';
+  var html = '<html><head><meta charset="UTF-8"><style>body{font-family:Calibri,Arial;font-size:11pt}h1{font-size:18pt}h2{font-size:14pt}h3{font-size:10pt;text-transform:uppercase}<\/st'+'yle><\/he'+'ad><body><h1>NexGen AI Output</h1><p><em>Task: ' + esc(_query) + '</em></p><p>' + body + '</p><\/bo'+'dy><\/ht'+'ml>';
   dlBlob(html, 'nexagent-' + Date.now() + '.doc', 'application/msword');
   showToast('Word document downloaded ✓');
 }
@@ -2220,7 +2208,7 @@ var WZ_SYSTEMS = [
   { id:'slack', icon:'💬', name:'Slack', cat:'Collaboration', auth:'oauth',
     steps:[
       'Go to api.slack.com/apps → Create New App → From Scratch',
-      'Name it NexAgent and select your workspace',
+      'Name it NexGen AI and select your workspace',
       'Go to OAuth & Permissions → add scopes: channels:read, chat:write, users:read',
       'Click Install to Workspace → Allow',
       'Copy the Bot User OAuth Token (starts with xoxb-)'
@@ -2232,10 +2220,10 @@ var WZ_SYSTEMS = [
   { id:'postgres', icon:'🐘', name:'PostgreSQL', cat:'Database', auth:'credentials',
     steps:[
       'Ensure your PostgreSQL server allows remote connections (check `pg_hba.conf`)',
-      'Create a read-only user for NexAgent: CREATE USER nexagent WITH PASSWORD yourpass;',
+      'Create a read-only user for NexGen AI: CREATE USER nexagent WITH PASSWORD yourpass;',
       'Grant access: `GRANT SELECT ON ALL TABLES IN SCHEMA public TO nexagent;`',
       'Note your host, port (default 5432), and database name',
-      'If using cloud (RDS, Supabase, etc.) whitelist NexAgent IP or use connection pooling'
+      'If using cloud (RDS, Supabase, etc.) whitelist NexGen AI IP or use connection pooling'
     ],
     fields:[{label:'Host', id:'pg_host', placeholder:'db.yourcompany.com'},{label:'Port', id:'pg_port', placeholder:'5432'},{label:'Database', id:'pg_db', placeholder:'production'},{label:'Username', id:'pg_user', placeholder:'nexagent'},{label:'Password', id:'pg_pass', placeholder:'••••••••', type:'password'}],
     agents:['Data Analysis Agent','Financial Analysis Agent','Campaign Analyst Agent'],
@@ -2257,7 +2245,7 @@ var WZ_SYSTEMS = [
     steps:[
       'Log in to HubSpot → click your account name → Profile & Preferences',
       'Go to Integrations → Private Apps → Create a private app',
-      'Name it NexAgent and add scopes: crm.objects.contacts.read, crm.objects.deals.read',
+      'Name it NexGen AI and add scopes: crm.objects.contacts.read, crm.objects.deals.read',
       'Click Create App and copy the Access Token',
       'The token starts with pat-'
     ],
@@ -2268,7 +2256,7 @@ var WZ_SYSTEMS = [
   { id:'jira', icon:'📋', name:'Jira', cat:'Project Management', auth:'apikey',
     steps:[
       'Log in to Atlassian → go to id.atlassian.com/manage-profile/security/api-tokens',
-      'Click Create API Token → name it NexAgent',
+      'Click Create API Token → name it NexGen AI',
       "Copy the token immediately (it won't show again)",
       'Your Jira base URL is: https://yourorg.atlassian.net',
       'Use your Atlassian email address as the username'
@@ -2293,7 +2281,7 @@ var WZ_SYSTEMS = [
     steps:[
       'Log in to GitHub → click your avatar → Settings',
       'Go to Developer Settings → Personal Access Tokens → Tokens (classic)',
-      'Click Generate new token → name it NexAgent',
+      'Click Generate new token → name it NexGen AI',
       'Select scopes: repo, read:org, read:user',
       'Click Generate token and copy it immediately'
     ],
@@ -2427,7 +2415,7 @@ function wzTestConnection() {
   setTimeout(function() {
     if (result) result.innerHTML = '✅';
     if (resTitle) { resTitle.textContent = 'Connection Successful!'; resTitle.style.color = 'var(--accent)'; }
-    if (resMsg) resMsg.innerHTML = '<strong style="color:var(--fg)">' + (s ? s.name : 'Your system') + '</strong> is connected to NexAgent Studio. Your agents can now read and write data from this integration in real time.';
+    if (resMsg) resMsg.innerHTML = '<strong style="color:var(--fg)">' + (s ? s.name : 'Your system') + '</strong> is connected to NexGen AI. Your agents can now read and write data from this integration in real time.';
 
     // Show recommended agents
     if (suggestions && s && s.agents) {
@@ -2570,375 +2558,356 @@ function buildMessages(userText) {
 </script>
 <script>
 // ══════════════════════════════════════════════════════════════════
-// NexAgent Studio — Supabase Auth + TOTP MFA
+// NexGen AI — Sign-in, sessions and two-factor authentication.
+// Talks to our own backend (/api/auth/*). Sessions are HttpOnly
+// cookies the browser can't read; nothing secret is stored here.
 // ══════════════════════════════════════════════════════════════════
 (function(){
   'use strict';
-  var SURL = 'https://bvwgqafekmfqpylsrteu.supabase.co';
-  var SKEY = 'sb_publishable_giKFkcglGwHs2ezDp0UsKQ_tmZ3QJis';
-  var _sb  = window._supaInst || (window._supaInst = supabase.createClient(SURL, SKEY));
-  window._naUser = null;
-  window._naSB   = function(){ return _sb; };
+  var _emailEnabled = true, _resetToken = null;
+  function $(id){ return document.getElementById(id); }
 
-  // ── Session restore (after DOM ready) ────────────────────────
-  document.addEventListener('DOMContentLoaded', function(){
-    _sb.auth.getSession().then(function(r){
-      if(r.data && r.data.session) onNASignedIn(r.data.session.user);
-      else showNAAuth('up');
+  function api(method, path, body){
+    return fetch(path, {
+      method: method,
+      headers: body !== undefined ? {'content-type':'application/json'} : {},
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      credentials: 'same-origin'
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(j){
+        return { ok: res.ok, status: res.status, data: j, error: (j && j.error) || null };
+      });
+    }).catch(function(){
+      return { ok:false, status:0, data:{}, error:{ type:'network', message:'Can’t reach the server. Check your connection and try again.' } };
     });
-    _sb.auth.onAuthStateChange(function(e,s){
-      if(e === 'PASSWORD_RECOVERY'){ showNAResetForm(); return; }
-      if(s && s.user) onNASignedIn(s.user);
-    });
+  }
+  function errMsg(r){
+    return (r.error && r.error.message) || 'Something went wrong. Please try again, or contact support@corverxis.com';
+  }
+  window.naApi = api;
+
+  // ── Small UI helpers ─────────────────────────────────────────
+  window.naToast = function(msg){
+    var t = $('naToast');
+    if(!t){
+      t = document.createElement('div'); t.id = 'naToast';
+      t.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#162E52;border:1px solid rgba(0,200,255,.3);border-radius:8px;padding:10px 16px;font-family:monospace;font-size:12px;color:#00C8FF;z-index:999999;opacity:0;transition:opacity .25s;pointer-events:none;max-width:360px';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.style.opacity = '1';
+    clearTimeout(t._t); t._t = setTimeout(function(){ t.style.opacity = '0'; }, 4000);
+  };
+  function naAuthErr(id, msg){
+    var e = $(id); if(e){ e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
+  }
+  function naNote(msg){
+    var e = $('naNote'); if(e){ e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
+  }
+  function naBtn(id, on){
+    var b = $(id); if(!b) return;
+    b.disabled = on; b.style.opacity = on ? '.5' : '1';
+    var labels = { naBtnIn:'Sign In →', naBtnUp:'Create Account →' };
+    var loading = { naBtnIn:'Signing in…', naBtnUp:'Creating account…' };
+    b.textContent = on ? (loading[id]||'Loading…') : (labels[id]||b.textContent);
+  }
+
+  // ── Auth wall ────────────────────────────────────────────────
+  window.naAuthTab = function(tab){
+    var isIn = tab === 'in';
+    if($('naFormIn')) $('naFormIn').style.display = isIn ? 'block' : 'none';
+    if($('naFormUp')) $('naFormUp').style.display = isIn ? 'none'  : 'block';
+    if($('naFormReset')) $('naFormReset').style.display = 'none';
+    if($('naAuthHighlights')) $('naAuthHighlights').style.display = isIn ? 'none' : 'block';
+    if($('naTabIn')) $('naTabIn').className = 'na-auth-tab' + (isIn ? ' active' : '');
+    if($('naTabUp')) $('naTabUp').className = 'na-auth-tab' + (isIn ? '' : ' active');
+    if($('naTabs')) $('naTabs').style.display = 'flex';
+    naAuthErr('naErrIn',''); naAuthErr('naErrUp',''); naAuthErr('naErrReset','');
+    if($('naResend')) $('naResend').style.display = 'none';
+  };
+  window.showNAAuth = function(tab){
+    var w = $('naAuthWall'); if(w) w.style.display = 'flex';
+    window.naAuthTab(tab || 'up');
+  };
+  window.closeNAAuth = function(){
+    var w = $('naAuthWall'); if(w) w.style.display = 'none';
+  };
+
+  // ── Page load: verify / reset links, checkout return, session restore ──
+  document.addEventListener('DOMContentLoaded', async function(){
+    var p = new URLSearchParams(window.location.search);
+    var cfg = await api('GET', '/api/auth/config');
+    if(cfg.ok){
+      _emailEnabled = !!cfg.data.emailEnabled;
+      if($('naForgot')) $('naForgot').style.display = _emailEnabled ? '' : 'none';
+    }
+
+    if(p.get('verify')){
+      history.replaceState(null,'',window.location.pathname);
+      var v = await api('POST', '/api/auth/verify-email', { token: p.get('verify') });
+      showNAAuth('in');
+      if(v.ok) naNote('✓ Email verified. You can sign in now.');
+      else naAuthErr('naErrIn', errMsg(v));
+      return;
+    }
+    if(p.get('reset')){
+      _resetToken = p.get('reset');
+      history.replaceState(null,'',window.location.pathname);
+      showNAResetForm();
+      return;
+    }
+
     // Returning from Stripe Checkout: the server learns about the payment via
     // webhook, so just wait for /api/me to report the plan as active.
-    var rp = new URLSearchParams(window.location.search);
-    if(rp.get('checkout') || rp.get('success') || rp.get('session_id')){
+    if(p.get('checkout') || p.get('success') || p.get('session_id')){
       history.replaceState(null,'',window.location.pathname);
       localStorage.removeItem('na_pending_plan');
       naToast('Confirming your payment…');
       if (typeof startPlanPolling === 'function') startPlanPolling();
     }
+
+    var me = await api('GET', '/api/me');
+    if(me.ok) onNASignedIn(me.data.user, me.data);
+    else showNAAuth('up');
   });
 
-  // ── Sign in success handler ──────────────────────────────────
-  window.onNASignedIn = function(user){
+  // ── Signed-in handler ────────────────────────────────────────
+  window.onNASignedIn = function(user, plan){
     window._naUser = user;
-    var name = (user.user_metadata && user.user_metadata.full_name)
-      ? user.user_metadata.full_name.split(' ')[0] : user.email.split('@')[0];
-    var wall = document.getElementById('naAuthWall');
-    if(wall) wall.style.display = 'none';
-    var pill = document.getElementById('naUserPill');
-    if(pill){ pill.textContent = name; pill.style.display = 'inline-flex'; }
-    var signInBtn = document.getElementById('naSignInBtn');
-    if(signInBtn) signInBtn.style.display = 'none';
-    var mfaBtn = document.getElementById('naMFANavBtn');
-    if(mfaBtn) mfaBtn.style.display = 'inline-flex';
-    // Access is decided by the server, never by anything the browser can edit.
-    if (typeof gateAfterSignIn === 'function') gateAfterSignIn(name);
+    var name = (user.name || user.email.split('@')[0]).split(' ')[0];
+    closeNAAuth();
+    var mfaWall = $('nxMFAWall'); if(mfaWall) mfaWall.style.display = 'none';
+    var pill = $('naUserPill'); if(pill){ pill.textContent = name; pill.style.display = 'inline-flex'; }
+    if($('naSignInBtn')) $('naSignInBtn').style.display = 'none';
+    if($('naMFANavBtn')) $('naMFANavBtn').style.display = 'inline-flex';
+    if($('naAdminBtn')) $('naAdminBtn').style.display = user.role === 'admin' ? 'inline-flex' : 'none';
+    if(plan){
+      // Already have the server's verdict (page reload): decide immediately.
+      window._naPlan = plan; updatePlanBar();
+      if(plan.paid) closeUpgradeWall(); else openUpgradeWall();
+    } else {
+      gateAfterSignIn(name);
+    }
   };
 
-  // ── Auth wall tab switcher ───────────────────────────────────
-  window.naAuthTab = function(tab){
-    var fi = document.getElementById('naFormIn');
-    var fu = document.getElementById('naFormUp');
-    var ti = document.getElementById('naTabIn');
-    var tu = document.getElementById('naTabUp');
-    var hl = document.getElementById('naAuthHighlights');
-    var isIn = tab === 'in';
-    if(fi) fi.style.display = isIn ? 'block' : 'none';
-    if(fu) fu.style.display = isIn ? 'none'  : 'block';
-    if(hl) hl.style.display = isIn ? 'none'  : 'block';
-    if(ti){ ti.className = 'na-auth-tab' + (isIn ? ' active' : ''); }
-    if(tu){ tu.className = 'na-auth-tab' + (isIn ? '' : ' active'); }
-    naAuthErr('naErrIn',''); naAuthErr('naErrUp','');
-  };
-
-  window.showNAAuth = function(tab){
-    var w = document.getElementById('naAuthWall');
-    if(w) w.style.display = 'flex';
-    naAuthTab(tab || 'up');
-  };
-
-  window.closeNAAuth = function(){
-    var w = document.getElementById('naAuthWall');
-    if(w) w.style.display = 'none';
-  };
-
-  function naAuthErr(id, msg){
-    var e = document.getElementById(id);
-    if(e){ e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
-  }
-  function naBtn(id, on){
-    var b = document.getElementById(id); if(!b) return;
-    b.disabled = on; b.style.opacity = on ? '.5' : '1';
-    var labels = { naBtnIn:'Sign In \u2192', naBtnUp:'Create Account \u2192' };
-    var loading = { naBtnIn:'Signing in\u2026', naBtnUp:'Creating account\u2026' };
-    b.textContent = on ? (loading[id]||'Loading\u2026') : (labels[id]||b.textContent);
-  }
-
-  // ── Sign In ──────────────────────────────────────────────────
+  // ── Sign in ──────────────────────────────────────────────────
   window.naSignIn = async function(){
-    naAuthErr('naErrIn','');
-    var email = (document.getElementById('naEmail')||{}).value.trim()||'';
-    var pass  = (document.getElementById('naPass') ||{}).value||'';
+    naAuthErr('naErrIn',''); naNote('');
+    var email = ($('naEmail')||{}).value.trim()||'';
+    var pass  = ($('naPass') ||{}).value||'';
     if(!email.includes('@')){ naAuthErr('naErrIn','Enter a valid email'); return; }
     if(!pass){ naAuthErr('naErrIn','Enter your password'); return; }
     naBtn('naBtnIn', true);
-    var r = await _sb.auth.signInWithPassword({email:email, password:pass});
+    var r = await api('POST', '/api/auth/login', { email: email, password: pass });
     naBtn('naBtnIn', false);
-    if(r.error){
-      naAuthErr('naErrIn', r.error.message.includes('Invalid') ? 'Incorrect email or password.' : r.error.message);
-      return;
-    }
-    // Check MFA requirement
-    nxMFACheck(r.data.session, function(){
-      closeNAAuth();
-      onNASignedIn(r.data.user);
-    });
+    if(r.ok && r.data.mfaRequired){ window._nxMfaToken = r.data.mfaToken; nxMFAShowChallenge(); return; }
+    if(r.ok){ if($('naPass')) $('naPass').value = ''; onNASignedIn(r.data.user); return; }
+    naAuthErr('naErrIn', errMsg(r));
+    if(r.error && r.error.type === 'email_not_verified' && $('naResend')) $('naResend').style.display = 'block';
   };
 
-  // ── Sign Up ──────────────────────────────────────────────────
+  window.naResendVerification = async function(){
+    var email = ($('naEmail')||{}).value.trim()||'';
+    await api('POST', '/api/auth/resend-verification', { email: email });
+    naAuthErr('naErrIn','');
+    naNote('If that account needs verifying, we’ve sent a new link. Check your inbox.');
+    if($('naResend')) $('naResend').style.display = 'none';
+  };
+
+  // ── Sign up ──────────────────────────────────────────────────
   window.naSignUp = async function(){
     naAuthErr('naErrUp','');
-    var name  = (document.getElementById('naName')    ||{}).value.trim()||'';
-    var email = (document.getElementById('naEmailUp') ||{}).value.trim()||'';
-    var pass  = (document.getElementById('naPassUp')  ||{}).value||'';
+    var name  = ($('naName')   ||{}).value.trim()||'';
+    var email = ($('naEmailUp')||{}).value.trim()||'';
+    var pass  = ($('naPassUp') ||{}).value||'';
     if(!name){ naAuthErr('naErrUp','Enter your full name'); return; }
     if(!email.includes('@')){ naAuthErr('naErrUp','Enter a valid email'); return; }
-    if(pass.length < 6){ naAuthErr('naErrUp','Password must be at least 6 characters'); return; }
+    if(pass.length < 10){ naAuthErr('naErrUp','Password must be at least 10 characters'); return; }
     naBtn('naBtnUp', true);
-    var r = await _sb.auth.signUp({email:email, password:pass,
-      options:{data:{full_name:name}, emailRedirectTo:window.location.href}});
+    var r = await api('POST', '/api/auth/signup', { name: name, email: email, password: pass });
     naBtn('naBtnUp', false);
-    if(r.error){
-      var msg = r.error.message;
-      if(msg.includes('rate limit')||msg.includes('sending')){
-        naAuthErr('naErrUp','\u26A0 Email rate limit \u2014 account created. Please sign in.');
-        setTimeout(function(){ naAuthTab('in'); }, 2000); return;
-      }
-      if(msg.includes('already')||msg.includes('registered')){
-        naAuthErr('naErrUp','Account exists \u2014 please sign in.');
-        setTimeout(function(){ naAuthTab('in'); }, 1500); return;
-      }
-      naAuthErr('naErrUp', msg); return;
+    if(!r.ok){
+      naAuthErr('naErrUp', errMsg(r));
+      if(r.status === 409) setTimeout(function(){ naAuthTab('in'); }, 1500);
+      return;
     }
-    closeNAAuth();
-    naToast('Account created! Check your email to verify, then sign in.');
+    if($('naPassUp')) $('naPassUp').value = '';
+    if(r.data.needsVerification){
+      naAuthTab('in');
+      if($('naEmail')) $('naEmail').value = email;
+      naNote('We sent a verification link to ' + email + '. Click it, then sign in here.');
+      return;
+    }
+    onNASignedIn(r.data.user);
   };
 
-  // ── Forgot password ──────────────────────────────────────────
+  // ── Forgot / reset password ──────────────────────────────────
   window.naForgotPassword = async function(){
-    var email = (document.getElementById('naEmail')||{}).value.trim()||'';
+    var email = ($('naEmail')||{}).value.trim()||'';
     if(!email.includes('@')){ naAuthErr('naErrIn','Enter your email first, then click Forgot password'); return; }
-    var r = await _sb.auth.resetPasswordForEmail(email, {redirectTo: window.location.href+'?reset=1'});
-    if(r.error){ naAuthErr('naErrIn', r.error.message); return; }
-    naToast('\u2713 Reset link sent! Check your inbox.');
+    naAuthErr('naErrIn','');
+    await api('POST', '/api/auth/forgot', { email: email });
+    naNote('If that email has an account, a reset link is on its way. It expires in 1 hour.');
   };
 
-  // ── Show reset form ──────────────────────────────────────────
   window.showNAResetForm = function(){
-    var w = document.getElementById('naAuthWall');
-    if(w) w.style.display = 'flex';
-    var fi = document.getElementById('naFormIn');
-    var fu = document.getElementById('naFormUp');
-    var fr = document.getElementById('naFormReset');
-    if(fi) fi.style.display = 'none';
-    if(fu) fu.style.display = 'none';
-    if(fr) fr.style.display = 'block';
+    var w = $('naAuthWall'); if(w) w.style.display = 'flex';
+    if($('naFormIn')) $('naFormIn').style.display = 'none';
+    if($('naFormUp')) $('naFormUp').style.display = 'none';
+    if($('naTabs')) $('naTabs').style.display = 'none';
+    if($('naAuthHighlights')) $('naAuthHighlights').style.display = 'none';
+    if($('naFormReset')) $('naFormReset').style.display = 'block';
   };
 
   window.naUpdatePassword = async function(){
-    var pass = (document.getElementById('naNewPass')||{}).value||'';
-    if(pass.length < 6){ naAuthErr('naErrReset','Password must be at least 6 characters'); return; }
-    var r = await _sb.auth.updateUser({password:pass});
-    if(r.error){ naAuthErr('naErrReset', r.error.message); return; }
-    naToast('\u2713 Password updated! Signing you in\u2026');
-    history.replaceState(null,'',window.location.pathname);
-    _sb.auth.getSession().then(function(res){
-      if(res.data && res.data.session) onNASignedIn(res.data.session.user);
-    });
+    var pass = ($('naNewPass')||{}).value||'';
+    if(pass.length < 10){ naAuthErr('naErrReset','Password must be at least 10 characters'); return; }
+    var r = await api('POST', '/api/auth/reset', { token: _resetToken, password: pass });
+    if(!r.ok){ naAuthErr('naErrReset', errMsg(r)); return; }
+    _resetToken = null; if($('naNewPass')) $('naNewPass').value = '';
+    naAuthTab('in');
+    naNote('✓ Password updated. Sign in with your new password.');
   };
 
-  // ── Sign Out ─────────────────────────────────────────────────
-  window.signOut = async function(){
-    await _sb.auth.signOut();
-    window._naUser = null;
-    window._naPlan = null;
+  // ── Sign out ─────────────────────────────────────────────────
+  function resetSignedOutUi(){
+    window._naUser = null; window._naPlan = null;
     if (typeof stopPlanPolling === 'function') stopPlanPolling();
     if (typeof updatePlanBar === 'function') updatePlanBar();
-    var pc = document.getElementById('planCheck'); if (pc) pc.style.display = 'none';
-    var pill = document.getElementById('naUserPill');
-    if(pill) pill.style.display = 'none';
-    var signInBtn = document.getElementById('naSignInBtn');
-    if(signInBtn) signInBtn.style.display = 'inline-flex';
-    var mfaBtn = document.getElementById('naMFANavBtn');
-    if(mfaBtn) mfaBtn.style.display = 'none';
+    if (typeof closeUpgradeWall === 'function') closeUpgradeWall();
+    var pc = $('planCheck'); if(pc) pc.style.display = 'none';
+    if($('naUserPill')) $('naUserPill').style.display = 'none';
+    if($('naSignInBtn')) $('naSignInBtn').style.display = 'inline-flex';
+    if($('naMFANavBtn')) $('naMFANavBtn').style.display = 'none';
+    if($('naAdminBtn')) $('naAdminBtn').style.display = 'none';
+    var s = $('nxMFASettings'); if(s) s.style.display = 'none';
+  }
+  window.signOut = async function(){
+    await api('POST', '/api/auth/logout', {});
+    resetSignedOutUi();
     showNAAuth('in');
   };
-
-  // ── Toast helper ─────────────────────────────────────────────
-  window.naToast = function(msg){
-    var t = document.getElementById('naToast');
-    if(!t){
-      t = document.createElement('div'); t.id = 'naToast';
-      t.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#162E52;border:1px solid rgba(0,200,255,.3);border-radius:8px;padding:10px 16px;font-family:monospace;font-size:12px;color:#00C8FF;z-index:99999;opacity:0;transition:opacity .25s;pointer-events:none';
-      document.body.appendChild(t);
-    }
-    t.textContent = msg; t.style.opacity = '1';
-    clearTimeout(t._t); t._t = setTimeout(function(){ t.style.opacity = '0'; }, 3000);
-  };
-
 })();
-// ─────────────────────────────────────────────────────────────────
-
-</script>
-<script>
 
 // ══════════════════════════════════════════════════════════════════
-// NexGen MFA Module — Corverxis Technologies
-// TOTP-based MFA via Supabase Auth (Google Authenticator / Authy)
+// NexGen AI — Two-factor authentication UI (authenticator app + recovery codes)
 // ══════════════════════════════════════════════════════════════════
-(function(global) {
+(function(global){
   'use strict';
+  function $(id){ return document.getElementById(id); }
+  function show(id, on, disp){ var e = $(id); if(e) e.style.display = on ? (disp||'block') : 'none'; }
+  function msg(r){ return (r.error && r.error.message) || 'Something went wrong. Please try again, or contact support@corverxis.com'; }
 
-  // ── MFA STATE ─────────────────────────────────────────────────
-  var _mfaPending  = null;  // pending session after password sign-in
-  var _mfaFactorId = null;  // enrolled factor id
-  var _mfaCallback = null;  // fn to call after successful MFA
-  var _sb          = null;
+  // ── Login challenge ──────────────────────────────────────────
+  global.nxMFAShowChallenge = function(){
+    var w = $('nxMFAWall'); if(w) w.style.display = 'flex';
+    var inp = $('nxMFACode'); if(inp){ inp.value = ''; inp.focus(); }
+    global.nxMFAErr('');
+  };
+  global.nxMFAErr = function(m){
+    var el = $('nxMFAErr'); if(el){ el.textContent = m; el.style.display = m ? 'block' : 'none'; }
+  };
+  global.nxMFAVerify = async function(){
+    var code = (($('nxMFACode')||{}).value||'').trim();
+    if(!/^\d{6}$/.test(code) && !/^[0-9a-f]{5}-[0-9a-f]{5}$/i.test(code)){
+      global.nxMFAErr('Enter the 6-digit code from your app, or a recovery code'); return;
+    }
+    var btn = $('nxMFABtn'); if(btn){ btn.disabled = true; btn.textContent = 'Verifying…'; }
+    var r = await global.naApi('POST', '/api/auth/login/mfa', { mfaToken: global._nxMfaToken, code: code });
+    if(btn){ btn.disabled = false; btn.textContent = 'Verify Code →'; }
+    if(!r.ok){
+      if(r.error && r.error.type === 'expired'){
+        show('nxMFAWall', false); showNAAuth('in'); return;
+      }
+      global.nxMFAErr(msg(r)); return;
+    }
+    show('nxMFAWall', false);
+    global._nxMfaToken = null;
+    onNASignedIn(r.data.user);
+  };
 
-  function sb() {
-    // reuse existing supabase client from the host page
-    if (window._sb)          return window._sb;
-    if (window.getSB)        return window.getSB();
-    if (window._nglSupabase) return window._nglSupabase;
-    if (window._consoleSB)   return window._consoleSB();
-    // fallback — create one
-    if (!_sb) _sb = supabase.createClient(
-      'https://bvwgqafekmfqpylsrteu.supabase.co',
-      'sb_publishable_giKFkcglGwHs2ezDp0UsKQ_tmZ3QJis'
-    );
-    return _sb;
+  // ── Settings: status ─────────────────────────────────────────
+  function setStatus(enabled){
+    var s = $('nxMFAStatus');
+    if(s){ s.textContent = enabled ? '✓ MFA enabled' : 'MFA not enabled'; s.style.color = enabled ? '#00C88C' : ''; }
+    show('nxMFAEnrollBtn', !enabled, 'inline-block');
+    show('nxMFADisableBtn', enabled, 'inline-block');
   }
-
-  // ── CHALLENGE FLOW ─────────────────────────────────────────────
-  // Called after password sign-in succeeds — check if MFA required
-  global.nxMFACheck = async function(session, onSuccess) {
-    _mfaCallback = onSuccess;
-    var r = await sb().auth.mfa.getAuthenticatorAssuranceLevel();
-    if (r.error) { if(onSuccess) onSuccess(session); return; }
-    var aal = r.data;
-    // If current level matches required level — no MFA needed
-    if (aal.currentLevel === aal.nextLevel) {
-      if(onSuccess) onSuccess(session);
-      return;
-    }
-    // MFA required — show challenge
-    var factors = await sb().auth.mfa.listFactors();
-    var totp = factors.data && factors.data.totp && factors.data.totp[0];
-    if (!totp) { if(onSuccess) onSuccess(session); return; }
-    _mfaFactorId = totp.id;
-    nxMFAShowChallenge();
+  global.nxMFASettingsErr = function(m){
+    var el = $('nxMFASettingsErr'); if(el){ el.textContent = m; el.style.display = m ? 'block' : 'none'; }
   };
-
-  global.nxMFAShowChallenge = function() {
-    var w = document.getElementById('nxMFAWall');
-    if (w) { w.style.display='flex'; }
-    var inp = document.getElementById('nxMFACode');
-    if (inp) { inp.value=''; inp.focus(); }
-    nxMFAErr('');
-  };
-
-  global.nxMFAVerify = async function() {
-    var code = (document.getElementById('nxMFACode')||{}).value.replace(/\s/g,'');
-    if (code.length !== 6 || isNaN(code)) { nxMFAErr('Enter the 6-digit code from your authenticator app'); return; }
-    var btn = document.getElementById('nxMFABtn');
-    if(btn){ btn.disabled=true; btn.textContent='Verifying\u2026'; }
-    // Create challenge then verify
-    var ch = await sb().auth.mfa.challenge({ factorId: _mfaFactorId });
-    if (ch.error) { nxMFAErr(ch.error.message||'Challenge failed'); if(btn){btn.disabled=false;btn.textContent='Verify Code \u2192';} return; }
-    var vr = await sb().auth.mfa.verify({ factorId:_mfaFactorId, challengeId:ch.data.id, code:code });
-    if(btn){ btn.disabled=false; btn.textContent='Verify Code \u2192'; }
-    if (vr.error) { nxMFAErr('Incorrect code. Try again.'); return; }
-    // Success
-    var w = document.getElementById('nxMFAWall');
-    if(w) w.style.display='none';
-    nxMFAErr('');
-    if (_mfaCallback) _mfaCallback(vr.data.session);
-  };
-
-  global.nxMFAErr = function(msg) {
-    var el = document.getElementById('nxMFAErr');
-    if(el){ el.textContent=msg; el.style.display=msg?'block':'none'; }
-  };
-
-  // ── ENROLL FLOW ────────────────────────────────────────────────
-  global.nxMFAStartEnroll = async function() {
-    var btn = document.getElementById('nxMFAEnrollBtn');
-    if(btn){ btn.disabled=true; btn.textContent='Loading\u2026'; }
-    var r = await sb().auth.mfa.enroll({ factorType:'totp', friendlyName:'NexGen Authenticator' });
-    if(btn){ btn.disabled=false; btn.textContent='Enable MFA'; }
-    if (r.error) { nxMFASettingsErr(r.error.message||'Enroll failed'); return; }
-    var data = r.data;
-    _mfaFactorId = data.id;
-    // Show QR code
-    var qrImg = document.getElementById('nxMFAQR');
-    if(qrImg) qrImg.src = data.totp.qr_code;
-    var secret = document.getElementById('nxMFASecret');
-    if(secret) secret.textContent = data.totp.secret;
-    var enrollPanel = document.getElementById('nxMFAEnrollPanel');
-    if(enrollPanel) enrollPanel.style.display='block';
-    var enrollBtn = document.getElementById('nxMFAEnrollBtn');
-    if(enrollBtn) enrollBtn.style.display='none';
-    nxMFASettingsErr('');
-  };
-
-  global.nxMFAConfirmEnroll = async function() {
-    var code = (document.getElementById('nxMFAEnrollCode')||{}).value.replace(/\s/g,'');
-    if (code.length !== 6 || isNaN(code)) { nxMFASettingsErr('Enter the 6-digit code from your authenticator app'); return; }
-    var btn = document.getElementById('nxMFAConfirmBtn');
-    if(btn){ btn.disabled=true; btn.textContent='Verifying\u2026'; }
-    var ch = await sb().auth.mfa.challenge({ factorId: _mfaFactorId });
-    if (ch.error) { nxMFASettingsErr(ch.error.message); if(btn){btn.disabled=false;btn.textContent='Confirm & Enable';} return; }
-    var vr = await sb().auth.mfa.verify({ factorId:_mfaFactorId, challengeId:ch.data.id, code:code });
-    if(btn){ btn.disabled=false; btn.textContent='Confirm & Enable'; }
-    if (vr.error) { nxMFASettingsErr('Incorrect code. Scan the QR code again and retry.'); return; }
-    // MFA enrolled
-    nxMFASettingsErr('');
-    var enrollPanel = document.getElementById('nxMFAEnrollPanel');
-    if(enrollPanel) enrollPanel.style.display='none';
-    var status = document.getElementById('nxMFAStatus');
-    if(status){ status.textContent='\u2713 MFA enabled'; status.style.color='#00C88C'; }
-    var disableBtn = document.getElementById('nxMFADisableBtn');
-    if(disableBtn) disableBtn.style.display='inline-block';
-    if(typeof nxToast !== 'undefined') nxToast('\u2713 MFA enabled successfully');
-    else if(typeof toast !== 'undefined') toast('\u2713 MFA enabled successfully');
-  };
-
-  global.nxMFADisable = async function() {
-    if(!confirm('Disable MFA? Your account will only be protected by your password.')) return;
-    var factors = await sb().auth.mfa.listFactors();
-    if(factors.error || !factors.data || !factors.data.totp) return;
-    var totp = factors.data.totp[0];
-    if(!totp) return;
-    var r = await sb().auth.mfa.unenroll({ factorId: totp.id });
-    if(r.error){ nxMFASettingsErr(r.error.message); return; }
-    var status = document.getElementById('nxMFAStatus');
-    if(status){ status.textContent='MFA not enabled'; status.style.color=''; }
-    var enrollBtn = document.getElementById('nxMFAEnrollBtn');
-    if(enrollBtn) enrollBtn.style.display='inline-block';
-    var disableBtn = document.getElementById('nxMFADisableBtn');
-    if(disableBtn) disableBtn.style.display='none';
-    if(typeof nxToast !== 'undefined') nxToast('MFA disabled');
-    else if(typeof toast !== 'undefined') toast('MFA disabled');
-  };
-
-  global.nxMFASettingsErr = function(msg){
-    var el=document.getElementById('nxMFASettingsErr');
-    if(el){ el.textContent=msg; el.style.display=msg?'block':'none'; }
-  };
-
   global.nxMFALoadStatus = async function(){
-    var factors = await sb().auth.mfa.listFactors();
-    var totp = factors.data && factors.data.totp && factors.data.totp[0];
-    var status = document.getElementById('nxMFAStatus');
-    var enrollBtn = document.getElementById('nxMFAEnrollBtn');
-    var disableBtn = document.getElementById('nxMFADisableBtn');
-    if(totp && totp.status==='verified'){
-      if(status){ status.textContent='\u2713 MFA enabled'; status.style.color='#00C88C'; }
-      if(enrollBtn) enrollBtn.style.display='none';
-      if(disableBtn) disableBtn.style.display='inline-block';
-    } else {
-      if(status){ status.textContent='MFA not enabled'; status.style.color=''; }
-      if(enrollBtn) enrollBtn.style.display='inline-block';
-      if(disableBtn) disableBtn.style.display='none';
-    }
+    show('nxMFAEnrollPanel', false); show('nxMFADisablePanel', false); show('nxMFARecovery', false);
+    global.nxMFASettingsErr('');
+    var r = await global.naApi('GET', '/api/me');
+    if(r.ok) setStatus(!!r.data.user.mfaEnabled);
   };
 
-})(window);
-// ─────────────────────────────────────────────────────────────────
+  // ── Settings: enrol ──────────────────────────────────────────
+  global.nxMFAStartEnroll = async function(){
+    global.nxMFASettingsErr('');
+    var r = await global.naApi('POST', '/api/auth/mfa/setup', {});
+    if(!r.ok){ global.nxMFASettingsErr(msg(r)); return; }
+    var qr = $('nxMFAQR'); if(qr) qr.src = r.data.qr;
+    var sec = $('nxMFASecret'); if(sec) sec.textContent = r.data.secret;
+    var code = $('nxMFAEnrollCode'); if(code) code.value = '';
+    show('nxMFAEnrollPanel', true); show('nxMFAEnrollBtn', false);
+  };
+  global.nxMFAConfirmEnroll = async function(){
+    var code = (($('nxMFAEnrollCode')||{}).value||'').replace(/\s/g,'');
+    if(!/^\d{6}$/.test(code)){ global.nxMFASettingsErr('Enter the 6-digit code from your authenticator app'); return; }
+    var btn = $('nxMFAConfirmBtn'); if(btn){ btn.disabled = true; btn.textContent = 'Verifying…'; }
+    var r = await global.naApi('POST', '/api/auth/mfa/enable', { code: code });
+    if(btn){ btn.disabled = false; btn.textContent = 'Confirm & Enable ✓'; }
+    if(!r.ok){ global.nxMFASettingsErr(msg(r)); return; }
+    global.nxMFASettingsErr('');
+    show('nxMFAEnrollPanel', false);
+    var pre = $('nxMFACodes'); if(pre) pre.textContent = (r.data.recoveryCodes||[]).join('\n');
+    show('nxMFARecovery', true);
+    setStatus(true);
+    if(global._naUser) global._naUser.mfaEnabled = true;
+  };
+  global.nxMFACopyCodes = function(){
+    var t = ($('nxMFACodes')||{}).textContent||'';
+    if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ naToast('Recovery codes copied'); });
+  };
+  global.nxMFADoneCodes = function(){ show('nxMFARecovery', false); var pre = $('nxMFACodes'); if(pre) pre.textContent = ''; };
 
+  // ── Settings: disable ────────────────────────────────────────
+  global.nxMFADisable = function(){
+    global.nxMFASettingsErr('');
+    if($('nxMFADisPass')) $('nxMFADisPass').value = ''; if($('nxMFADisCode')) $('nxMFADisCode').value = '';
+    show('nxMFADisablePanel', true);
+  };
+  global.nxMFADisableConfirm = async function(){
+    var pw = ($('nxMFADisPass')||{}).value||'', code = (($('nxMFADisCode')||{}).value||'').trim();
+    if(!pw || !code){ global.nxMFASettingsErr('Enter your password and a current code (or recovery code)'); return; }
+    var r = await global.naApi('POST', '/api/auth/mfa/disable', { password: pw, code: code });
+    if(!r.ok){ global.nxMFASettingsErr(msg(r)); return; }
+    global.nxMFASettingsErr(''); show('nxMFADisablePanel', false); setStatus(false);
+    if(global._naUser) global._naUser.mfaEnabled = false;
+    naToast('Two-factor authentication turned off');
+  };
+
+  // ── Settings: password + sessions ────────────────────────────
+  function pwErr(m, ok){
+    var el = $('nxPwMsg'); if(!el) return;
+    el.textContent = m; el.style.display = m ? 'block' : 'none';
+    el.style.color = ok ? '#00C88C' : '#FF6B6B';
+  }
+  global.nxChangePassword = async function(){
+    var cur = ($('nxPwCur')||{}).value||'', nw = ($('nxPwNew')||{}).value||'';
+    if(!cur || nw.length < 10){ pwErr('Enter your current password and a new one of at least 10 characters.'); return; }
+    var r = await global.naApi('POST', '/api/auth/change-password', { currentPassword: cur, newPassword: nw });
+    if(!r.ok){ pwErr(msg(r)); return; }
+    if($('nxPwCur')) $('nxPwCur').value = ''; if($('nxPwNew')) $('nxPwNew').value = '';
+    pwErr('✓ Password changed. Other devices have been signed out.', true);
+  };
+  global.nxLogoutAll = async function(){
+    if(!confirm('Sign out of every device, including this one?')) return;
+    await global.naApi('POST', '/api/auth/logout-all', {});
+    global.location.reload();
+  };
+})(window);
 </script>
 
 
@@ -2956,7 +2925,7 @@ function buildMessages(userText) {
     </div>
 
     <!-- ── Tagline ── -->
-    <div style="font-size:13.5px;color:#9BC0D8;line-height:1.8;margin-bottom:22px;max-width:620px">NexAgent Studio deploys 4 specialist agents — Research, Analysis, Action, and Quality — that work together to deliver enterprise-grade outputs in seconds.</div>
+    <div style="font-size:13.5px;color:#9BC0D8;line-height:1.8;margin-bottom:22px;max-width:620px">NexGen AI deploys 4 specialist agents — Research, Analysis, Action, and Quality — that work together to deliver enterprise-grade outputs in seconds.</div>
 
     <!-- ── Two-column: features left / form right ── -->
     <div style="display:flex;gap:36px;align-items:flex-start">
@@ -3015,12 +2984,12 @@ function buildMessages(userText) {
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
           <div style="width:34px;height:34px;border-radius:8px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.2);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 28 28" fill="none"><polygon points="14,2 24,7.5 24,20.5 14,26 4,20.5 4,7.5" stroke="#00C8FF" stroke-width="1.5" fill="none"/><polygon points="14,7 20,10.5 20,17.5 14,21 8,17.5 8,10.5" stroke="#00C8FF" stroke-width="1" fill="none" opacity=".6"/><circle cx="14" cy="14" r="2.5" fill="#00C8FF"/></svg></div>
           <div>
-            <div style="font-size:14px;font-weight:700;color:#EEF4F8">NexAgent <span style="color:#00C8FF">Studio</span></div>
+            <div style="font-size:14px;font-weight:700;color:#EEF4F8">NexGen <span style="color:#00C8FF">AI</span></div>
             <div style="font-family:monospace;font-size:7.5px;color:#5A84A8;letter-spacing:1px">CORVERXIS TECHNOLOGIES</div>
           </div>
         </div>
         <!-- Tabs -->
-        <div style="display:flex;background:#0F2645;border-radius:8px;padding:3px;margin-bottom:16px;border:1px solid rgba(0,200,255,.1)">
+        <div id="naTabs" style="display:flex;background:#0F2645;border-radius:8px;padding:3px;margin-bottom:16px;border:1px solid rgba(0,200,255,.1)">
           <button id="naTabIn" class="na-auth-tab" onclick="naAuthTab('in')">SIGN IN</button>
           <button id="naTabUp" class="na-auth-tab active" onclick="naAuthTab('up')">CREATE ACCOUNT</button>
         </div>
@@ -3028,14 +2997,16 @@ function buildMessages(userText) {
         <div id="naErrIn"    style="display:none;font-family:monospace;font-size:10px;color:#FF6B6B;background:rgba(255,80,80,.07);border:1px solid rgba(255,80,80,.2);border-radius:6px;padding:8px 12px;margin-bottom:10px"></div>
         <div id="naErrUp"    style="display:none;font-family:monospace;font-size:10px;color:#FF6B6B;background:rgba(255,80,80,.07);border:1px solid rgba(255,80,80,.2);border-radius:6px;padding:8px 12px;margin-bottom:10px"></div>
         <div id="naErrReset" style="display:none;font-family:monospace;font-size:10px;color:#FF6B6B;background:rgba(255,80,80,.07);border:1px solid rgba(255,80,80,.2);border-radius:6px;padding:8px 12px;margin-bottom:10px"></div>
+        <div id="naNote" style="display:none;font-family:monospace;font-size:10px;color:#00C88C;background:rgba(0,200,140,.07);border:1px solid rgba(0,200,140,.25);border-radius:6px;padding:8px 12px;margin-bottom:12px;line-height:1.6"></div>
         <!-- Sign In -->
         <div id="naFormIn" style="display:none">
           <div style="font-family:monospace;font-size:8px;color:#5A84A8;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">Email</div>
           <input id="naEmail" type="email" placeholder="you@company.com" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:10px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
           <div style="font-family:monospace;font-size:8px;color:#5A84A8;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">Password</div>
           <input id="naPass" type="password" placeholder="Your password" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:14px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
+          <div id="naResend" style="display:none;text-align:center;margin-bottom:10px;font-family:monospace;font-size:9px"><span onclick="naResendVerification()" style="color:#00C8FF;cursor:pointer;text-decoration:underline">Resend verification email</span></div>
           <button id="naBtnIn" onclick="naSignIn()" style="width:100%;padding:11px;background:#00C8FF;color:#0F2645;border:none;border-radius:8px;font-family:monospace;font-size:10.5px;font-weight:700;cursor:pointer;margin-bottom:10px;transition:opacity .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">Sign In &#x2192;</button>
-          <div style="text-align:center;font-family:monospace;font-size:9px;color:#5A84A8"><span onclick="naForgotPassword()" style="color:#00C8FF;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Forgot password?</span> &nbsp;&middot;&nbsp; <span onclick="naAuthTab('up')" style="color:#00C8FF;cursor:pointer">Create account</span></div>
+          <div id="naForgot" style="text-align:center;font-family:monospace;font-size:9px;color:#5A84A8"><span onclick="naForgotPassword()" style="color:#00C8FF;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Forgot password?</span> &nbsp;&middot;&nbsp; <span onclick="naAuthTab('up')" style="color:#00C8FF;cursor:pointer">Create account</span></div>
         </div>
         <!-- Create Account -->
         <div id="naFormUp">
@@ -3044,7 +3015,7 @@ function buildMessages(userText) {
           <div style="font-family:monospace;font-size:8px;color:#5A84A8;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">Email</div>
           <input id="naEmailUp" type="email" placeholder="you@company.com" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:10px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
           <div style="font-family:monospace;font-size:8px;color:#5A84A8;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">Password</div>
-          <input id="naPassUp" type="password" placeholder="Min. 6 characters" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:14px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
+          <input id="naPassUp" type="password" placeholder="Min. 10 characters" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:14px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
           <button id="naBtnUp" onclick="naSignUp()" style="width:100%;padding:11px;background:#00C8FF;color:#0F2645;border:none;border-radius:8px;font-family:monospace;font-size:10.5px;font-weight:700;cursor:pointer;margin-bottom:10px;transition:opacity .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">Create Account &#x2192;</button>
           <div style="text-align:center;font-family:monospace;font-size:9px;color:#5A84A8">A paid plan is required to run agents</div>
           <div style="margin-top:8px;text-align:center;font-family:monospace;font-size:8.5px;color:#5A84A8">Already have an account? <span onclick="naAuthTab('in')" style="color:#00C8FF;cursor:pointer">Sign in</span></div>
@@ -3052,7 +3023,7 @@ function buildMessages(userText) {
         <!-- Password Reset -->
         <div id="naFormReset" style="display:none">
           <div style="font-family:monospace;font-size:9px;color:#9BC0D8;margin-bottom:14px;line-height:1.7">Enter your new password below.</div>
-          <input id="naNewPass" type="password" placeholder="New password (min. 6 characters)" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:14px;box-sizing:border-box"/>
+          <input id="naNewPass" type="password" placeholder="New password (min. 10 characters)" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:14px;box-sizing:border-box"/>
           <button onclick="naUpdatePassword()" style="width:100%;padding:11px;background:#00C8FF;color:#0F2645;border:none;border-radius:8px;font-family:monospace;font-size:10.5px;font-weight:700;cursor:pointer;margin-bottom:10px">Set New Password &#x2192;</button>
           <div style="text-align:center"><span onclick="naAuthTab('in')" style="font-family:monospace;font-size:9px;color:#5A84A8;cursor:pointer">&larr; Back to Sign In</span></div>
         </div>
@@ -3074,12 +3045,12 @@ function buildMessages(userText) {
     <svg width="44" height="44" viewBox="0 0 28 28" fill="none" style="margin-bottom:16px"><polygon points="14,2 24,7.5 24,20.5 14,26 4,20.5 4,7.5" stroke="#00C8FF" stroke-width="1.5" fill="none"/><polygon points="14,7 20,10.5 20,17.5 14,21 8,17.5 8,10.5" stroke="#00C8FF" stroke-width="1" fill="none" opacity=".6"/><circle cx="14" cy="14" r="2.5" fill="#00C8FF"/></svg>
     <div style="font-family:monospace;font-size:9px;color:#00C8FF;letter-spacing:3px;margin-bottom:10px">TWO-FACTOR AUTHENTICATION</div>
     <div style="font-size:19px;font-weight:700;color:#E8F2FB;margin-bottom:8px;letter-spacing:-.4px">Enter your authentication code</div>
-    <div style="font-size:12.5px;color:#8BAFC8;line-height:1.8;margin-bottom:24px">Open your authenticator app (Google Authenticator, Authy, etc.) and enter the 6-digit code for NexGen.</div>
+    <div style="font-size:12.5px;color:#8BAFC8;line-height:1.8;margin-bottom:24px">Open your authenticator app (Google Authenticator, Authy, etc.) and enter the 6-digit code for NexGen AI. Lost your phone? Enter one of your recovery codes instead.</div>
     <div id="nxMFAErr" style="display:none;background:rgba(255,77,77,.08);border:1px solid rgba(255,77,77,.2);border-radius:7px;padding:9px 13px;font-family:monospace;font-size:10px;color:#FF6B6B;margin-bottom:14px;text-align:left"></div>
-    <input id="nxMFACode" type="text" inputmode="numeric" maxlength="6" placeholder="000000"
-      style="width:100%;background:#0F2645;border:1px solid rgba(0,200,255,.2);border-radius:9px;padding:14px;font-family:monospace;font-size:26px;letter-spacing:10px;text-align:center;color:#00C8FF;outline:none;box-sizing:border-box;margin-bottom:16px"
+    <input id="nxMFACode" type="text" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="11" placeholder="000000"
+      style="width:100%;background:#0F2645;border:1px solid rgba(0,200,255,.2);border-radius:9px;padding:14px;font-family:monospace;font-size:22px;letter-spacing:6px;text-align:center;color:#00C8FF;outline:none;box-sizing:border-box;margin-bottom:16px"
       onkeydown="if(event.key==='Enter')nxMFAVerify()"
-      oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"/>
+      oninput="this.value=this.value.replace(/[^0-9a-fA-F-]/g,'').slice(0,11)"/>
     <button id="nxMFABtn" onclick="nxMFAVerify()"
       style="width:100%;padding:13px;background:#00C8FF;color:#0F2645;border:none;border-radius:8px;font-family:monospace;font-size:11px;font-weight:700;cursor:pointer;margin-bottom:12px;letter-spacing:.5px;transition:opacity .15s"
       onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">Verify Code &#x2192;</button>
@@ -3131,10 +3102,34 @@ function buildMessages(userText) {
         style="width:100%;padding:12px;background:#00C8FF;color:#0F2645;border:none;border-radius:8px;font-family:monospace;font-size:10.5px;font-weight:700;cursor:pointer;transition:opacity .15s"
         onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">Confirm &amp; Enable &#x2713;</button>
     </div>
+    <!-- Recovery codes (shown once, right after enabling) -->
+    <div id="nxMFARecovery" style="display:none;background:#0F2645;border:1px solid rgba(0,200,136,.35);border-radius:10px;padding:18px;margin-bottom:16px">
+      <div style="font-size:12px;font-weight:600;color:#00C88C;margin-bottom:6px">&#x2713; Two-factor authentication is on</div>
+      <div style="font-size:11.5px;color:#8BAFC8;line-height:1.7;margin-bottom:10px">Save these recovery codes somewhere safe. Each one works once if you lose your authenticator. <strong style="color:#FFB830">They won&rsquo;t be shown again.</strong></div>
+      <pre id="nxMFACodes" style="font-family:monospace;font-size:13px;color:#00C8FF;background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:12px;margin:0 0 10px;user-select:all;line-height:1.9"></pre>
+      <div style="display:flex;gap:8px"><button onclick="nxMFACopyCodes()" style="padding:8px 14px;background:transparent;border:1px solid rgba(0,200,255,.3);color:#00C8FF;border-radius:7px;font-family:monospace;font-size:10px;cursor:pointer">Copy codes</button>
+      <button onclick="nxMFADoneCodes()" style="padding:8px 14px;background:#00C8FF;color:#0F2645;border:none;border-radius:7px;font-family:monospace;font-size:10px;font-weight:700;cursor:pointer">I&rsquo;ve saved them</button></div>
+    </div>
+    <!-- Turn off MFA -->
+    <div id="nxMFADisablePanel" style="display:none;background:#0F2645;border:1px solid rgba(255,107,107,.25);border-radius:10px;padding:18px;margin-bottom:16px">
+      <div style="font-size:12px;color:#8BAFC8;line-height:1.7;margin-bottom:10px">Confirm your password and a current code (or a recovery code) to turn off two-factor authentication.</div>
+      <input id="nxMFADisPass" type="password" autocomplete="current-password" placeholder="Your password" style="width:100%;background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#E8F2FB;outline:none;box-sizing:border-box;margin-bottom:8px"/>
+      <input id="nxMFADisCode" type="text" autocomplete="one-time-code" placeholder="6-digit code or recovery code" style="width:100%;background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#E8F2FB;outline:none;box-sizing:border-box;margin-bottom:10px"/>
+      <button onclick="nxMFADisableConfirm()" style="padding:9px 16px;background:transparent;border:1px solid #FF6B6B;color:#FF6B6B;border-radius:7px;font-family:monospace;font-size:10px;font-weight:700;cursor:pointer">Turn off MFA</button>
+    </div>
+    <!-- Password & sessions -->
+    <div style="background:#0F2645;border:1px solid rgba(0,200,255,.1);border-radius:10px;padding:18px;margin-top:16px">
+      <div style="font-size:13px;font-weight:600;color:#E8F2FB;margin-bottom:10px">Password &amp; devices</div>
+      <input id="nxPwCur" type="password" autocomplete="current-password" placeholder="Current password" style="width:100%;background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#E8F2FB;outline:none;box-sizing:border-box;margin-bottom:8px"/>
+      <input id="nxPwNew" type="password" autocomplete="new-password" placeholder="New password (min. 10 characters)" style="width:100%;background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#E8F2FB;outline:none;box-sizing:border-box;margin-bottom:10px"/>
+      <div id="nxPwMsg" style="display:none;font-family:monospace;font-size:10px;margin-bottom:10px;line-height:1.6"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="nxChangePassword()" style="padding:9px 16px;background:#00C8FF;color:#0F2645;border:none;border-radius:7px;font-family:monospace;font-size:10px;font-weight:700;cursor:pointer">Change password</button>
+      <button onclick="nxLogoutAll()" style="padding:9px 16px;background:transparent;border:1px solid rgba(0,200,255,.3);color:#00C8FF;border-radius:7px;font-family:monospace;font-size:10px;cursor:pointer">Sign out of all devices</button></div>
+    </div>
     <!-- Recovery note -->
     <div style="margin-top:18px;padding:14px;background:rgba(255,184,48,.05);border:1px solid rgba(255,184,48,.15);border-radius:8px">
       <div style="font-family:monospace;font-size:9px;color:#FFB830;letter-spacing:1.5px;margin-bottom:5px">&#x26A0; IMPORTANT</div>
-      <div style="font-size:11.5px;color:#8BAFC8;line-height:1.7">If you lose access to your authenticator app you will need to contact <a href="mailto:support@corverxis.com" style="color:#00C8FF;text-decoration:none">support@corverxis.com</a> to recover your account. Save your secret key in a safe place.</div>
+      <div style="font-size:11.5px;color:#8BAFC8;line-height:1.7">If you lose your authenticator app, sign in with one of your recovery codes. If you have none left, contact <a href="mailto:support@corverxis.com" style="color:#00C8FF;text-decoration:none">support@corverxis.com</a> and an administrator can reset two-factor authentication after verifying your identity.</div>
     </div>
   </div>
 </div>

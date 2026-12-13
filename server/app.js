@@ -5,11 +5,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isActive, monthStartIso, nextMonthStartIso, handleStripeEvent } from './billing.js';
 import { validateRunBody } from './validate.js';
+import { createAuthRouter, createAdminGuard, csrfGuard, makeRequireUser } from './auth.js';
+import { createAdminRouter } from './admin.js';
+import { publicUser } from './store.js';
+import { nullMailer } from './mailer.js';
+import { SUPPORT, MSG_UNAVAILABLE, errBody } from './http.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const SUPPORT = 'support@corverxis.com';
-const MSG_UNAVAILABLE = `We’re unable to process your request right now. Please try again later, or contact support: ${SUPPORT}`;
 const MSG_BUSY = `Our AI service is busy right now. Please try again in a moment, or contact support: ${SUPPORT}`;
 const MSG_RATE = 'Rate limit reached. Please wait a moment and try again.';
 
@@ -20,18 +23,15 @@ export const SYSTEM_PROMPT =
   '## ACTION_AGENT\n[The complete deliverable - full report, plan, document or code. Be thorough.]\n\n' +
   '## QUALITY_AGENT\n[Review summary, confidence score e.g. 94%, strengths, 2-3 improvements]';
 
-const errBody = (type, message) => ({ error: { type, message } });
-
 /**
  * Build the Express app. Dependencies are injected so tests can run without
  * Supabase / Stripe / Anthropic.
  */
-export function createApp({ cfg, store, stripe, fetchImpl = fetch, log = console }) {
+export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl = fetch, log = console }) {
   const app = express();
   app.set('trust proxy', 1); // Render terminates TLS in front of us
   app.disable('x-powered-by');
 
-  const supabaseHost = cfg.supabaseUrl ? new URL(cfg.supabaseUrl).host : '';
   const prod = cfg.nodeEnv === 'production';
 
   app.use(
@@ -41,12 +41,12 @@ export function createApp({ cfg, store, stripe, fetchImpl = fetch, log = console
         directives: {
           defaultSrc: ["'self'"],
           // The UI is a single page with inline scripts/handlers.
-          scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
+          scriptSrc: ["'self'", "'unsafe-inline'"],
           scriptSrcAttr: ["'unsafe-inline'"],
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
           imgSrc: ["'self'", 'data:', 'blob:'],
-          connectSrc: ["'self'", ...(supabaseHost ? [`https://${supabaseHost}`, `wss://${supabaseHost}`] : [])],
+          connectSrc: ["'self'"],
           frameSrc: ["'none'"],
           objectSrc: ["'none'"],
           baseUri: ["'self'"],
@@ -87,30 +87,11 @@ export function createApp({ cfg, store, stripe, fetchImpl = fetch, log = console
     }
   });
 
-  // ── Auth ──────────────────────────────────────────────────
-  const tokenCache = new Map(); // token -> { user, exp }
-  async function requireUser(req, res, next) {
-    const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
-    if (!m) return res.status(401).json(errBody('unauthorized', 'Please sign in to continue.'));
-    const token = m[1];
-    const hit = tokenCache.get(token);
-    if (hit && hit.exp > Date.now()) {
-      req.user = hit.user;
-      return next();
-    }
-    let user;
-    try {
-      user = await store.getUserByToken(token);
-    } catch (e) {
-      log.error('[auth] token verification failed:', e);
-      return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
-    }
-    if (!user) return res.status(401).json(errBody('unauthorized', 'Your session has expired. Please sign in again.'));
-    if (tokenCache.size > 2000) tokenCache.clear();
-    tokenCache.set(token, { user, exp: Date.now() + 30_000 });
-    req.user = user;
-    next();
-  }
+  // ── Auth & access control ─────────────────────────────────
+  const requireUser = makeRequireUser({ store, log });
+  app.use('/api', csrfGuard(cfg));
+  app.use('/api/auth', express.json({ limit: '20kb' }), createAuthRouter({ cfg, store, mailer, log }));
+  app.use('/api/admin', express.json({ limit: '20kb' }), requireUser, createAdminGuard(), createAdminRouter({ cfg, store, mailer, log }));
 
   async function entitlement(userId) {
     const sub = await store.getSubscription(userId);
@@ -127,7 +108,7 @@ export function createApp({ cfg, store, stripe, fetchImpl = fetch, log = console
       const e = await entitlement(req.user.id);
       res.set('Cache-Control', 'no-store');
       res.json({
-        user: req.user,
+        user: publicUser(req.user),
         paid: e.paid,
         plan: e.plan,
         status: e.sub ? e.sub.status : null,
@@ -323,6 +304,7 @@ export function createApp({ cfg, store, stripe, fetchImpl = fetch, log = console
   app.use(
     express.static(path.join(__dirname, '..', 'public'), {
       index: 'index.html',
+      extensions: ['html'], // /admin → admin.html
       setHeaders(res, file) {
         if (file.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
       },

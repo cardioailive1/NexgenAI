@@ -16,15 +16,27 @@ export function loadConfig(env = process.env) {
     model: env.ANTHROPIC_MODEL || 'claude-sonnet-4-6',
     maxOutputTokens: num(env.MAX_OUTPUT_TOKENS, 8000),
 
-    supabaseUrl: env.SUPABASE_URL || '',
-    supabaseAnonKey: env.SUPABASE_ANON_KEY || '',
-    supabaseServiceKey: env.SUPABASE_SERVICE_ROLE_KEY || '',
+    databaseUrl: env.DATABASE_URL || '',
+    databaseSsl: env.DATABASE_SSL === 'true',
+
+    // Signs login challenges and encrypts MFA secrets. Changing it invalidates both.
+    appSecret: env.APP_SECRET || '',
+
+    resendApiKey: env.RESEND_API_KEY || '',
+    emailFrom: env.EMAIL_FROM || '',
+    // Verified accounts with these emails are always admins.
+    adminEmails: new Set(
+      (env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+    ),
 
     stripeSecretKey: env.STRIPE_SECRET_KEY || '',
     stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET || '',
 
     runsPerMinute: num(env.RUNS_PER_MINUTE, 6),
     maxConcurrentRuns: num(env.MAX_CONCURRENT_RUNS, 2),
+    sessionDays: num(env.SESSION_DAYS, 14),
+    // Multiplies the per-IP limits on login/signup/email endpoints (tests raise it).
+    rateLimitScale: num(env.RATE_LIMIT_SCALE, 1),
 
     plans: {
       starter:    { amount: num(env.PLAN_STARTER_AMOUNT, 9900),  monthlyRuns: num(env.PLAN_STARTER_RUNS, 50) },
@@ -32,14 +44,14 @@ export function loadConfig(env = process.env) {
       enterprise: { amount: 0,                                    monthlyRuns: num(env.PLAN_ENTERPRISE_RUNS, 2000) },
     },
   };
+  cfg.emailEnabled = !!(cfg.resendApiKey && cfg.emailFrom);
   return cfg;
 }
 
 const REQUIRED = [
   ['anthropicKey', 'ANTHROPIC_API_KEY'],
-  ['supabaseUrl', 'SUPABASE_URL'],
-  ['supabaseAnonKey', 'SUPABASE_ANON_KEY'],
-  ['supabaseServiceKey', 'SUPABASE_SERVICE_ROLE_KEY'],
+  ['databaseUrl', 'DATABASE_URL'],
+  ['appSecret', 'APP_SECRET'],
   ['stripeSecretKey', 'STRIPE_SECRET_KEY'],
   ['stripeWebhookSecret', 'STRIPE_WEBHOOK_SECRET'],
 ];
@@ -48,6 +60,13 @@ export function assertConfig(cfg) {
   const missing = REQUIRED.filter(([k]) => !cfg[k]).map(([, name]) => name);
   if (missing.length) {
     throw new Error('Missing required environment variables: ' + missing.join(', '));
+  }
+  if (cfg.appSecret.length < 32) {
+    throw new Error('APP_SECRET must be at least 32 characters (generate one with: openssl rand -hex 32)');
+  }
+  if (cfg.emailEnabled && !cfg.appUrl) {
+    // Never build email links from the request's Host header (host-header injection).
+    throw new Error('APP_URL is required when email (RESEND_API_KEY + EMAIL_FROM) is enabled');
   }
 }
 

@@ -1,84 +1,219 @@
-// Supabase-backed data access. All writes use the service-role key and happen
-// only on the server, so browsers can never grant themselves a subscription.
-import { createClient } from '@supabase/supabase-js';
+// PostgreSQL data access. Every query is parameterised.
 
-export function createStore(cfg) {
-  const admin = createClient(cfg.supabaseUrl, cfg.supabaseServiceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+const USER_PATCH_COLUMNS = new Set([
+  'name', 'password_hash', 'role', 'status', 'email_verified', 'totp_secret', 'totp_enabled',
+  'totp_last_step', 'failed_logins', 'locked_until', 'last_login_at',
+]);
 
-  const fail = (what, error) => {
-    const e = new Error(`${what}: ${error.message || error}`);
-    e.cause = error;
-    throw e;
-  };
+export function createStore(pool) {
+  const q = (text, params) => pool.query(text, params);
+  const one = async (text, params) => (await q(text, params)).rows[0] || null;
+  const n = (v) => Number(v || 0);
 
   return {
-    /** Verify a Supabase access token. Returns {id,email} or null. */
-    async getUserByToken(token) {
-      const { data, error } = await admin.auth.getUser(token);
-      if (error || !data || !data.user) return null;
-      return { id: data.user.id, email: data.user.email || '' };
+    // ── Users ────────────────────────────────────────────────
+    async createUser({ id, email, name, passwordHash, role = 'user', emailVerified = false }) {
+      return one(
+        `insert into users (id, email, name, password_hash, role, email_verified)
+         values ($1, $2, $3, $4, $5, $6) returning *`,
+        [id, email, name, passwordHash, role, emailVerified]
+      );
     },
 
-    async getSubscription(userId) {
-      const { data, error } = await admin
-        .from('subscriptions').select('*').eq('user_id', userId).maybeSingle();
-      if (error) fail('getSubscription', error);
-      return data;
+    getUserByEmail: (email) => one('select * from users where email = $1', [email]),
+    getUserById: (id) => one('select * from users where id = $1', [id]),
+
+    async updateUser(id, patch) {
+      const keys = Object.keys(patch).filter((k) => USER_PATCH_COLUMNS.has(k));
+      if (!keys.length) return this.getUserById(id);
+      const sets = keys.map((k, i) => `${k} = $${i + 2}`).join(', ');
+      return one(`update users set ${sets} where id = $1 returning *`, [id, ...keys.map((k) => patch[k])]);
     },
 
-    async findSubscriptionByCustomer(customerId) {
-      const { data, error } = await admin
-        .from('subscriptions').select('*').eq('stripe_customer_id', customerId).maybeSingle();
-      if (error) fail('findSubscriptionByCustomer', error);
-      return data;
+    /** Atomically count a failed attempt; lock the account when the limit is reached. */
+    async recordFailedLogin(id, maxFails, lockMs) {
+      const row = await one('update users set failed_logins = failed_logins + 1 where id = $1 returning failed_logins', [id]);
+      if (row && row.failed_logins >= maxFails) {
+        await q('update users set failed_logins = 0, locked_until = $2 where id = $1', [id, new Date(Date.now() + lockMs).toISOString()]);
+        return { locked: true };
+      }
+      return { locked: false };
     },
+
+    async listUsers({ search, limit, offset }) {
+      const params = []; let where = '';
+      if (search) { params.push(`%${search}%`); where = `where u.email ilike $1 or u.name ilike $1`; }
+      params.push(limit, offset);
+      const { rows } = await q(
+        `select u.id, u.email, u.name, u.role, u.status, u.email_verified, u.totp_enabled, u.created_at, u.last_login_at,
+                s.plan, s.status as sub_status, s.source as sub_source, s.current_period_end
+           from users u left join subscriptions s on s.user_id = u.id
+           ${where} order by u.created_at desc limit $${params.length - 1} offset $${params.length}`,
+        params
+      );
+      return rows;
+    },
+
+    async countUsers(search) {
+      const r = search
+        ? await one('select count(*) as n from users where email ilike $1 or name ilike $1', [`%${search}%`])
+        : await one('select count(*) as n from users');
+      return n(r.n);
+    },
+
+    /** { [userId]: runs } for the given users since `sinceIso`. */
+    async runCounts(userIds, sinceIso) {
+      if (!userIds.length) return {};
+      const ph = userIds.map((_, i) => `$${i + 2}`).join(', ');
+      const { rows } = await q(
+        `select user_id, count(*) as n from runs where created_at >= $1 and user_id in (${ph}) group by user_id`,
+        [sinceIso, ...userIds]
+      );
+      return Object.fromEntries(rows.map((r) => [r.user_id, n(r.n)]));
+    },
+
+    async stats(sinceIso) {
+      const users = await one('select count(*) as n from users');
+      const admins = await one(`select count(*) as n from users where role = 'admin'`);
+      const suspended = await one(`select count(*) as n from users where status = 'suspended'`);
+      const runs = await one('select count(*) as n from runs where created_at >= $1', [sinceIso]);
+      const plans = await q(`select plan, count(*) as n from subscriptions where status = 'active' group by plan`);
+      return {
+        users: n(users.n), admins: n(admins.n), suspended: n(suspended.n), runsThisMonth: n(runs.n),
+        activePlans: Object.fromEntries(plans.rows.map((r) => [r.plan, n(r.n)])),
+      };
+    },
+
+    // ── Sessions ─────────────────────────────────────────────
+    async createSession({ tokenHash, userId, expiresAt, ip, userAgent }) {
+      await q(
+        'insert into sessions (token_hash, user_id, expires_at, ip, user_agent) values ($1, $2, $3, $4, $5)',
+        [tokenHash, userId, expiresAt, ip || null, (userAgent || '').slice(0, 300)]
+      );
+    },
+
+    /** The user behind a live session, or null. */
+    getSessionUser: (tokenHash) => one(
+      `select u.* from sessions s join users u on u.id = s.user_id
+        where s.token_hash = $1 and s.expires_at > now()`,
+      [tokenHash]
+    ),
+
+    deleteSession: (tokenHash) => q('delete from sessions where token_hash = $1', [tokenHash]),
+
+    async deleteUserSessions(userId, exceptHash = null) {
+      if (exceptHash) await q('delete from sessions where user_id = $1 and token_hash <> $2', [userId, exceptHash]);
+      else await q('delete from sessions where user_id = $1', [userId]);
+    },
+
+    async purgeExpired() {
+      await q('delete from sessions where expires_at < now()');
+      await q(`delete from auth_tokens where expires_at < $1`, [new Date(Date.now() - 86400e3).toISOString()]);
+    },
+
+    // ── One-time email tokens ────────────────────────────────
+    async createAuthToken({ userId, type, tokenHash, expiresAt }) {
+      await q('delete from auth_tokens where user_id = $1 and type = $2', [userId, type]);
+      await q('insert into auth_tokens (token_hash, user_id, type, expires_at) values ($1, $2, $3, $4)', [tokenHash, userId, type, expiresAt]);
+    },
+
+    /** Marks the token used and returns its user id, or null if invalid/expired/used. */
+    async consumeAuthToken(type, tokenHash) {
+      const r = await one(
+        `update auth_tokens set used_at = now()
+          where type = $1 and token_hash = $2 and used_at is null and expires_at > now()
+          returning user_id`,
+        [type, tokenHash]
+      );
+      return r ? r.user_id : null;
+    },
+
+    // ── MFA recovery codes ───────────────────────────────────
+    async replaceRecoveryCodes(userId, hashes) {
+      await q('delete from recovery_codes where user_id = $1', [userId]);
+      for (const h of hashes) await q('insert into recovery_codes (user_id, code_hash) values ($1, $2)', [userId, h]);
+    },
+
+    async useRecoveryCode(userId, codeHash) {
+      const r = await one(
+        'update recovery_codes set used_at = now() where user_id = $1 and code_hash = $2 and used_at is null returning id',
+        [userId, codeHash]
+      );
+      return !!r;
+    },
+
+    clearRecoveryCodes: (userId) => q('delete from recovery_codes where user_id = $1', [userId]),
+
+    // ── Subscriptions / usage ────────────────────────────────
+    getSubscription: (userId) => one('select * from subscriptions where user_id = $1', [userId]),
+    findSubscriptionByCustomer: (customerId) => one('select * from subscriptions where stripe_customer_id = $1', [customerId]),
 
     async upsertSubscription(row) {
-      const { error } = await admin
-        .from('subscriptions')
-        .upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-      if (error) fail('upsertSubscription', error);
+      await q(
+        `insert into subscriptions (user_id, plan, status, source, stripe_customer_id, stripe_subscription_id, current_period_end)
+         values ($1, $2, $3, $4, $5, $6, $7)
+         on conflict (user_id) do update set
+           plan = excluded.plan, status = excluded.status, source = excluded.source,
+           stripe_customer_id = excluded.stripe_customer_id,
+           stripe_subscription_id = excluded.stripe_subscription_id,
+           current_period_end = excluded.current_period_end, updated_at = now()`,
+        [row.user_id, row.plan, row.status, row.source || 'stripe', row.stripe_customer_id || null,
+         row.stripe_subscription_id || null, row.current_period_end || null]
+      );
     },
 
     async countRunsSince(userId, sinceIso) {
-      const { count, error } = await admin
-        .from('runs').select('id', { count: 'exact', head: true })
-        .eq('user_id', userId).gte('created_at', sinceIso);
-      if (error) fail('countRunsSince', error);
-      return count || 0;
+      const r = await one('select count(*) as n from runs where user_id = $1 and created_at >= $2', [userId, sinceIso]);
+      return n(r.n);
     },
 
-    /** Returns the new run id. */
     async createRun(userId, model) {
-      const { data, error } = await admin
-        .from('runs').insert({ user_id: userId, model, status: 'started' }).select('id').single();
-      if (error) fail('createRun', error);
-      return data.id;
+      const r = await one('insert into runs (user_id, model) values ($1, $2) returning id', [userId, model]);
+      return r.id;
     },
 
-    async finishRun(runId, patch) {
-      const { error } = await admin.from('runs').update(patch).eq('id', runId);
-      if (error) fail('finishRun', error);
-    },
+    finishRun: (runId, p) => q(
+      'update runs set status = $2, input_tokens = $3, output_tokens = $4 where id = $1',
+      [runId, p.status, p.input_tokens ?? null, p.output_tokens ?? null]
+    ),
 
     /** Idempotency for Stripe webhooks. Returns true if this event is new. */
     async claimStripeEvent(eventId, type) {
-      const { error } = await admin.from('stripe_events').insert({ id: eventId, type });
-      if (!error) return true;
-      if (error.code === '23505') return false; // already processed
-      fail('claimStripeEvent', error);
+      try {
+        await q('insert into stripe_events (id, type) values ($1, $2)', [eventId, type]);
+        return true;
+      } catch (e) {
+        if (e.code === '23505') return false;
+        throw e;
+      }
+    },
+    releaseStripeEvent: (eventId) => q('delete from stripe_events where id = $1', [eventId]),
+
+    // ── Audit log ────────────────────────────────────────────
+    addAudit: ({ actorId, action, targetId = null, meta = null }) => q(
+      'insert into audit_log (actor_id, action, target_id, meta) values ($1, $2, $3, $4)',
+      [actorId, action, targetId, meta ? JSON.stringify(meta) : null]
+    ),
+
+    async listAudit(limit) {
+      const { rows } = await q(
+        `select a.id, a.action, a.meta, a.created_at, a.actor_id, a.target_id,
+                ua.email as actor_email, ut.email as target_email
+           from audit_log a left join users ua on ua.id = a.actor_id left join users ut on ut.id = a.target_id
+          order by a.created_at desc, a.id desc limit $1`,
+        [limit]
+      );
+      return rows.map((r) => ({ ...r, meta: r.meta ? JSON.parse(r.meta) : null }));
     },
 
-    async releaseStripeEvent(eventId) {
-      await admin.from('stripe_events').delete().eq('id', eventId);
-    },
+    async ping() { await q('select 1'); return true; },
+  };
+}
 
-    async ping() {
-      const { error } = await admin.from('subscriptions').select('user_id', { head: true, count: 'exact' }).limit(1);
-      if (error) fail('ping', error);
-      return true;
-    },
+/** What the browser may see about a user. */
+export function publicUser(u) {
+  return {
+    id: u.id, email: u.email, name: u.name, role: u.role,
+    emailVerified: u.email_verified, mfaEnabled: u.totp_enabled,
   };
 }

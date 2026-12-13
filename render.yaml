@@ -20,12 +20,18 @@ services:
         sync: false
       - key: ANTHROPIC_MODEL
         value: claude-sonnet-4-6
-      - key: SUPABASE_URL
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nexgen-db
+          property: connectionString
+      - key: APP_SECRET
+        generateValue: true   # encrypts MFA secrets; do not change after launch
+      - key: RESEND_API_KEY
         sync: false
-      - key: SUPABASE_ANON_KEY
-        sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
+      - key: EMAIL_FROM
+        sync: false           # e.g. NexGen AI <no-reply@yourdomain.com> (domain verified in Resend)
+      - key: ADMIN_EMAILS
+        sync: false           # comma-separated; promoted to admin once email is verified
       - key: STRIPE_SECRET_KEY
         sync: false
       - key: STRIPE_WEBHOOK_SECRET
@@ -40,3 +46,8 @@ services:
         value: 300
       - key: PLAN_ENTERPRISE_RUNS
         value: 2000
+
+databases:
+  - name: nexgen-db
+    plan: basic-256mb
+    region: oregon
