@@ -1,0 +1,42 @@
+# Render Blueprint — New + → Blueprint → pick this repo.
+services:
+  - type: web
+    name: nexgen-ai
+    runtime: node
+    plan: starter            # long-lived streaming responses need an always-on instance
+    region: oregon
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: APP_URL
+        sync: false           # e.g. https://nexgen-ai.onrender.com (or your custom domain)
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ANTHROPIC_MODEL
+        value: claude-sonnet-4-6
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: PLAN_STARTER_AMOUNT
+        value: 9900
+      - key: PLAN_PRO_AMOUNT
+        value: 29900
+      - key: PLAN_STARTER_RUNS
+        value: 50
+      - key: PLAN_PRO_RUNS
+        value: 300
+      - key: PLAN_ENTERPRISE_RUNS
+        value: 2000
