@@ -24,6 +24,7 @@ if (!cfg.emailEnabled) {
 }
 if (!cfg.appUrl) console.warn('[config] APP_URL is not set (needed for billing-portal return links).');
 
+console.log(`[config] AI backend: ${!cfg.anthropicKey && cfg.nexgenKey && cfg.nexgenBaseUrl ? 'NexGen Lab @ ' + cfg.nexgenBaseUrl : 'Anthropic'}`);
 if (!cfg.paymentsRequired) console.warn('[config] Payment wall is OFF: every signed-in user gets Pro access. Set Stripe keys (or REQUIRE_PAYMENT=true) to turn it on.');
 
 const app = createApp({ cfg, store, stripe, mailer });
