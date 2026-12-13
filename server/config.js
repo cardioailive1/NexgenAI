@@ -12,6 +12,8 @@ export function loadConfig(env = process.env) {
     appUrl: (env.APP_URL || '').replace(/\/$/, ''),
 
     anthropicKey: env.ANTHROPIC_API_KEY || '',
+    nexgenKey: env.NEXGEN_API_KEY || '',
+    nexgenBaseUrl: (env.NEXGEN_BASE_URL || '').replace(/\/$/, ''),
     anthropicBaseUrl: (env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/$/, ''),
     model: env.ANTHROPIC_MODEL || 'claude-sonnet-4-6',
     maxOutputTokens: num(env.MAX_OUTPUT_TOKENS, 8000),
@@ -49,13 +51,15 @@ export function loadConfig(env = process.env) {
 }
 
 const REQUIRED = [
-  ['anthropicKey', 'ANTHROPIC_API_KEY'],
   ['databaseUrl', 'DATABASE_URL'],
   ['appSecret', 'APP_SECRET'],
 ];
 
 export function assertConfig(cfg) {
   const missing = REQUIRED.filter(([k]) => !cfg[k]).map(([, name]) => name);
+  if (!cfg.anthropicKey && !(cfg.nexgenKey && cfg.nexgenBaseUrl)) {
+    missing.push('ANTHROPIC_API_KEY (or NEXGEN_API_KEY + NEXGEN_BASE_URL)');
+  }
   if (missing.length) {
     throw new Error('Missing required environment variables: ' + missing.join(', '));
   }

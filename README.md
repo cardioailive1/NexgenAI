@@ -22,6 +22,9 @@ Server-side sessions (HttpOnly cookie), scrypt passwords, lockout, CSRF origin c
 Without the Stripe keys the app runs with payments off; new users hit the payment wall and an admin grants plans from /admin.
 Payment Links must carry `client_reference_id` (the app appends the user id). Webhook endpoint: `APP_URL/api/stripe/webhook` (events `checkout.session.completed`, `customer.subscription.*`). Success redirect: `APP_URL/?checkout=success`.
 
+## NexGen Lab as the AI backend (optional)
+Set `NEXGEN_BASE_URL` (your NexGen service URL) and `NEXGEN_API_KEY` (nxr_sk_...) instead of `ANTHROPIC_API_KEY`. The app calls `POST /v1/chat/stream` and translates its stream. If `ANTHROPIC_API_KEY` is also set, Anthropic is used.
+
 ## Important
 Rotate the Anthropic key that was hardcoded in the original HTML file.
 

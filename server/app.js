@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { nexgenToAnthropic } from './nexgen.js';
 import { isActive, monthStartIso, nextMonthStartIso, handleStripeEvent } from './billing.js';
 import { validateRunBody } from './validate.js';
 import { createAuthRouter, createAdminGuard, csrfGuard, makeRequireUser } from './auth.js';
@@ -155,6 +156,8 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
 
   app.post('/api/run', requireUser, runLimiter, express.json({ limit: '25mb' }), async (req, res) => {
     const userId = req.user.id;
+    // Anthropic key wins if both are set; NexGen is used when only it is configured.
+    const useNexgen = !cfg.anthropicKey && !!(cfg.nexgenKey && cfg.nexgenBaseUrl);
 
     let ent;
     try {
@@ -195,22 +198,35 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
     try {
       let upstream;
       try {
-        upstream = await fetchImpl(`${cfg.anthropicBaseUrl}/v1/messages`, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            'x-api-key': cfg.anthropicKey,
-            'anthropic-version': '2023-06-01',
-          },
-          body: JSON.stringify({
-            model: cfg.model,
-            max_tokens: cfg.maxOutputTokens,
-            stream: true,
-            system: SYSTEM_PROMPT,
-            messages: parsed.messages,
-          }),
-          signal: ac.signal,
-        });
+        if (useNexgen) {
+          upstream = await fetchImpl(`${cfg.nexgenBaseUrl}/v1/chat/stream`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-api-key': cfg.nexgenKey },
+            body: JSON.stringify({
+              max_tokens: cfg.maxOutputTokens,
+              system: SYSTEM_PROMPT,
+              messages: parsed.messages,
+            }),
+            signal: ac.signal,
+          });
+        } else {
+          upstream = await fetchImpl(`${cfg.anthropicBaseUrl}/v1/messages`, {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              'x-api-key': cfg.anthropicKey,
+              'anthropic-version': '2023-06-01',
+            },
+            body: JSON.stringify({
+              model: cfg.model,
+              max_tokens: cfg.maxOutputTokens,
+              stream: true,
+              system: SYSTEM_PROMPT,
+              messages: parsed.messages,
+            }),
+            signal: ac.signal,
+          });
+        }
       } catch (e) {
         if (ac.signal.aborted) return;
         log.error('[run] upstream request failed:', e);
@@ -241,7 +257,7 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
       });
       res.flushHeaders();
 
-      const reader = upstream.body.getReader();
+      const reader = (useNexgen ? nexgenToAnthropic(upstream.body) : upstream.body).getReader();
       const dec = new TextDecoder();
       let buf = '';
 

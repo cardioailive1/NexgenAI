@@ -1,0 +1,46 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { nexgenToAnthropic } from '../server/nexgen.js';
+
+const stream = (text, cuts = [9, 41]) => {
+  const enc = new TextEncoder(); const parts = []; let p = 0;
+  for (const c of [...cuts, text.length]) { parts.push(text.slice(p, c)); p = c; }
+  return new ReadableStream({ start(c) { parts.forEach((x) => x && c.enqueue(enc.encode(x))); c.close(); } });
+};
+const collect = async (rs) => { const r = rs.getReader(); const d = new TextDecoder(); let o = ''; for (;;) { const x = await r.read(); if (x.done) return o; o += d.decode(x.value); } };
+
+test('NexGen delta/done stream becomes Anthropic-style events', async () => {
+  const src = 'event: delta\ndata: {"content":"Hello ","id":"x"}\n\nevent: delta\ndata: {"content":"world"}\n\nevent: done\ndata: {"id":"x","tokens":42,"latency_ms":5}\n\n';
+  const out = await collect(nexgenToAnthropic(stream(src)));
+  assert.match(out, /"text":"Hello "/);
+  assert.match(out, /"text":"world"/);
+  assert.match(out, /"output_tokens":42/);
+  assert.ok(out.indexOf('message_start') < out.indexOf('content_block_delta') && out.endsWith('"type":"message_stop"}\n\n'));
+});
+
+test('NexGen error event and truncated stream become error events', async () => {
+  const a = await collect(nexgenToAnthropic(stream('event: error\ndata: {"error":"boom"}\n\n')));
+  assert.match(a, /event: error/);
+  const b = await collect(nexgenToAnthropic(stream('event: delta\ndata: {"content":"hi"}\n\n')));
+  assert.match(b, /event: error/);
+});
+
+import { boot, client, registerAndLogin, grantPlan, upstreamResponse } from './helpers.js';
+
+test('/api/run routes through NexGen when only NexGen is configured', async () => {
+  const ctx = await boot({ anthropicKey: '', nexgenKey: 'nxr_sk_TEST', nexgenBaseUrl: 'https://nexgen.test' });
+  try {
+    const u = await registerAndLogin(ctx, 'ng@x.com');
+    await grantPlan(ctx, u.user.id, 'pro');
+    ctx.nextUpstream = () => upstreamResponse('event: delta\ndata: {"content":"## RESEARCH_AGENT\\nhi"}\n\nevent: done\ndata: {"tokens":7}\n\n');
+    const r = await u.c.post('/api/run', { messages: [{ role: 'user', content: 'go' }] });
+    const body = await r.text();
+    assert.equal(r.status, 200);
+    assert.match(body, /RESEARCH_AGENT/);
+    assert.match(body, /message_stop/);
+    const call = ctx.upstreamCalls.at(-1);
+    assert.equal(call.url, 'https://nexgen.test/v1/chat/stream');
+    assert.equal(call.init.headers['x-api-key'], 'nxr_sk_TEST');
+    assert.ok(!body.includes('nxr_sk_'));
+  } finally { await ctx.close(); }
+});
