@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexGen AI · Admin</title>
+<style>
+  :root{--bg:#0F2645;--panel:#162E52;--panel2:#1B3560;--line:rgba(0,200,255,.14);--fg:#E8F2FB;--dim:#8BAFC8;--mute:#5A84A8;--accent:#00C8FF;--ok:#00C88C;--warn:#FFB830;--bad:#FF6B6B}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header .brand{font-weight:700;font-size:16px}header .brand b{color:var(--accent)}
+  header .tag{font:10px monospace;letter-spacing:1.5px;color:var(--mute)}
+  header .sp{flex:1}
+  a,.link{color:var(--accent);text-decoration:none;cursor:pointer;background:none;border:none;font:inherit;padding:0}
+  a:hover,.link:hover{text-decoration:underline}
+  main{max-width:1180px;margin:0 auto;padding:24px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card .n{font-size:26px;font-weight:700}.card .l{font:10px monospace;letter-spacing:1.5px;color:var(--mute);text-transform:uppercase}
+  .card .s{font-size:11px;color:var(--dim);margin-top:2px}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tab{padding:8px 16px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;font:12px monospace}
+  .tab.on{background:var(--accent);color:#0F2645;font-weight:700;border-color:var(--accent)}
+  .bar{display:flex;gap:10px;margin-bottom:12px;align-items:center}
+  input,select{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:7px;padding:8px 11px;font:13px inherit}
+  input[type=search]{flex:1;max-width:340px}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th{font:10px monospace;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);text-align:left;padding:10px 12px;background:#12294a}
+  td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:rgba(0,200,255,.03)}
+  .em{color:var(--dim);font-size:12px}
+  .badge{display:inline-block;font:10px monospace;padding:2px 7px;border-radius:9px;border:1px solid var(--line);margin-left:6px;color:var(--dim)}
+  .badge.admin{color:var(--accent);border-color:var(--accent)}.badge.bad{color:var(--bad);border-color:var(--bad)}
+  .badge.ok{color:var(--ok);border-color:var(--ok)}.badge.warn{color:var(--warn);border-color:var(--warn)}
+  button.btn{background:var(--accent);color:#0F2645;border:none;border-radius:7px;padding:8px 14px;font:700 12px monospace;cursor:pointer}
+  button.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+  button.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--dim);font-size:12px}
+  .overlay{position:fixed;inset:0;background:rgba(8,20,38,.75);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:10}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:100%;max-width:560px;padding:26px}
+  .modal h2{margin:0 0 2px;font-size:18px}.modal .sub{color:var(--dim);font-size:12px;margin-bottom:18px;word-break:break-all}
+  .sec{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+  .sec h3{margin:0 0 10px;font:11px monospace;letter-spacing:1.5px;color:var(--mute);text-transform:uppercase}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--accent);color:var(--accent);padding:10px 16px;border-radius:8px;font:12px monospace;z-index:20}
+  .toast.bad{border-color:var(--bad);color:var(--bad)}
+  .denied{max-width:420px;margin:15vh auto;text-align:center}
+  .empty{padding:30px;text-align:center;color:var(--mute)}
+  .meta{font:11px monospace;color:var(--dim);white-space:pre-wrap;word-break:break-word}
+  @media(max-width:760px){.hide-sm{display:none}main{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">NexGen <b>AI</b> · Admin</div><div class="tag">CORVERXIS TECHNOLOGIES</div></div>
+  <div class="sp"></div>
+  <span id="who" class="em"></span>
+  <a href="/">← Back to app</a>
+</header>
+<main id="root"><div class="empty">Loading…</div></main>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.getElementById('root');
+  var state = { me: null, page: 1, pageSize: 25, search: '', tab: 'users' };
+
+  // ── Safe DOM builder: user-controlled strings only ever become text nodes ──
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'class') el.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== false && attrs[k] != null) el.setAttribute(k, attrs[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c == null || c === false) continue;
+      el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+    }
+    return el;
+  }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+  function toast(msg, bad) {
+    var t = h('div', { class: 'toast' + (bad ? ' bad' : '') }, msg);
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 3500);
+  }
+
+  function api(method, path, body) {
+    return fetch(path, {
+      method: method,
+      headers: body !== undefined ? { 'content-type': 'application/json' } : {},
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      credentials: 'same-origin'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error((j.error && j.error.message) || 'Request failed'); e.status = r.status; throw e; }
+        return j;
+      });
+    });
+  }
+  function fail(e) { toast(e.message || 'Something went wrong', true); }
+
+  function fmtDate(s) { return s ? new Date(s).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'; }
+  function fmtDay(s) { return s ? new Date(s).toLocaleDateString([], { dateStyle: 'medium' }) : '—'; }
+
+  // ── Boot: must be signed in AND an admin (the API enforces this too) ──
+  api('GET', '/api/me').then(function (me) {
+    state.me = me.user;
+    if (me.user.role !== 'admin') return denied('You don’t have access to the admin panel.');
+    document.getElementById('who').textContent = me.user.email;
+    render();
+  }).catch(function (e) {
+    if (e.status === 401) { window.location.href = '/'; return; }
+    denied(e.message);
+  });
+
+  function denied(msg) {
+    clear(root);
+    root.appendChild(h('div', { class: 'denied' }, h('h2', null, 'Access denied'), h('p', { class: 'em' }, msg), h('a', { href: '/' }, '← Back to app')));
+  }
+
+  function render() {
+    clear(root);
+    var cards = h('div', { class: 'cards', id: 'cards' });
+    var tabs = h('div', { class: 'tabs' },
+      h('button', { class: 'tab' + (state.tab === 'users' ? ' on' : ''), onclick: function () { state.tab = 'users'; render(); } }, 'USERS'),
+      h('button', { class: 'tab' + (state.tab === 'audit' ? ' on' : ''), onclick: function () { state.tab = 'audit'; render(); } }, 'AUDIT LOG'));
+    var body = h('div', { id: 'body' });
+    root.appendChild(cards); root.appendChild(tabs); root.appendChild(body);
+    loadStats(); if (state.tab === 'users') loadUsers(); else loadAudit();
+  }
+
+  function card(label, n, sub) {
+    return h('div', { class: 'card' }, h('div', { class: 'l' }, label), h('div', { class: 'n' }, n), sub ? h('div', { class: 's' }, sub) : null);
+  }
+  function loadStats() {
+    api('GET', '/api/admin/stats').then(function (s) {
+      var el = document.getElementById('cards'); if (!el) return; clear(el);
+      var p = s.activePlans || {};
+      el.appendChild(card('Users', s.users, s.suspended ? s.suspended + ' suspended' : null));
+      el.appendChild(card('Admins', s.admins));
+      el.appendChild(card('Active plans', (p.starter || 0) + (p.pro || 0) + (p.enterprise || 0),
+        'Starter ' + (p.starter || 0) + ' · Pro ' + (p.pro || 0) + ' · Ent ' + (p.enterprise || 0)));
+      el.appendChild(card('Runs this month', s.runsThisMonth));
+    }).catch(fail);
+  }
+
+  // ── Users ──
+  var searchTimer;
+  function loadUsers() {
+    var body = document.getElementById('body'); clear(body);
+    var input = h('input', { type: 'search', placeholder: 'Search name or email…', value: state.search });
+    input.addEventListener('input', function () {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () { state.search = input.value.trim(); state.page = 1; fetchUsers(); }, 250);
+    });
+    body.appendChild(h('div', { class: 'bar' }, input));
+    body.appendChild(h('div', { id: 'tbl' }));
+    fetchUsers();
+  }
+
+  function fetchUsers() {
+    var q = '?page=' + state.page + '&pageSize=' + state.pageSize + (state.search ? '&search=' + encodeURIComponent(state.search) : '');
+    api('GET', '/api/admin/users' + q).then(function (d) {
+      var box = document.getElementById('tbl'); if (!box) return; clear(box);
+      if (!d.users.length) { box.appendChild(h('div', { class: 'empty' }, 'No users found.')); return; }
+      var tb = h('tbody');
+      d.users.forEach(function (u) { tb.appendChild(userRow(u)); });
+      box.appendChild(h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'User'), h('th', null, 'Plan'), h('th', { class: 'hide-sm' }, 'Runs / mo'), h('th', { class: 'hide-sm' }, 'Last login'), h('th', null, 'Status'), h('th'))),
+        tb));
+      var pages = Math.max(1, Math.ceil(d.total / d.pageSize));
+      box.appendChild(h('div', { class: 'pager' },
+        h('span', null, d.total + ' user' + (d.total === 1 ? '' : 's')),
+        h('button', { class: 'btn ghost', disabled: state.page <= 1 ? 'disabled' : false, onclick: function () { state.page--; fetchUsers(); } }, '‹ Prev'),
+        h('span', null, 'Page ' + d.page + ' / ' + pages),
+        h('button', { class: 'btn ghost', disabled: state.page >= pages ? 'disabled' : false, onclick: function () { state.page++; fetchUsers(); } }, 'Next ›')));
+    }).catch(fail);
+  }
+
+  function planCell(u) {
+    var s = u.subscription;
+    if (!s) return h('span', { class: 'em' }, 'None');
+    return h('div', null, s.plan.charAt(0).toUpperCase() + s.plan.slice(1),
+      h('span', { class: 'badge ' + (s.active ? 'ok' : 'warn') }, s.active ? 'active' : s.status),
+      h('div', { class: 'em' }, (s.source === 'admin' ? 'granted by admin · ' : 'stripe · ') + 'to ' + fmtDay(s.currentPeriodEnd)));
+  }
+
+  function userRow(u) {
+    return h('tr', null,
+      h('td', null, h('div', null, u.name,
+          u.role === 'admin' ? h('span', { class: 'badge admin' }, 'admin') : null,
+          u.mfaEnabled ? h('span', { class: 'badge ok' }, 'MFA') : null,
+          !u.emailVerified ? h('span', { class: 'badge warn' }, 'unverified') : null),
+        h('div', { class: 'em' }, u.email)),
+      h('td', null, planCell(u)),
+      h('td', { class: 'hide-sm' }, u.runsThisMonth),
+      h('td', { class: 'hide-sm em' }, fmtDate(u.lastLoginAt)),
+      h('td', null, u.status === 'suspended' ? h('span', { class: 'badge bad' }, 'suspended') : h('span', { class: 'badge ok' }, 'active')),
+      h('td', null, h('button', { class: 'btn ghost', onclick: function () { manage(u); } }, 'Manage')));
+  }
+
+  // ── Manage a user ──
+  function manage(u) {
+    var isSelf = state.me && u.id === state.me.id;
+    var ov = h('div', { class: 'overlay' });
+    function close() { ov.remove(); }
+    ov.addEventListener('mousedown', function (e) { if (e.target === ov) close(); });
+
+    function act(label, fn, confirmMsg) {
+      return h('button', { class: 'btn ' + (confirmMsg ? 'danger' : 'ghost'), onclick: function (ev) {
+        if (confirmMsg && !window.confirm(confirmMsg)) return;
+        var b = ev.currentTarget; b.disabled = true;
+        fn().then(function (res) { toast('Done'); close(); render(); return res; }).catch(function (e) { b.disabled = false; fail(e); });
+      } }, label);
+    }
+
+    var role = h('select', null, h('option', { value: 'user' }, 'User'), h('option', { value: 'admin' }, 'Admin'));
+    role.value = u.role;
+    var plan = h('select', null, h('option', { value: 'starter' }, 'Starter'), h('option', { value: 'pro' }, 'Pro'), h('option', { value: 'enterprise' }, 'Enterprise'));
+    if (u.subscription) plan.value = u.subscription.plan; else plan.value = 'pro';
+    var days = h('input', { type: 'number', min: '1', max: '3650', value: '30', style: 'width:90px' });
+
+    var m = h('div', { class: 'modal' },
+      h('h2', null, u.name), h('div', { class: 'sub' }, u.email + ' · joined ' + fmtDay(u.createdAt)),
+
+      h('div', { class: 'sec' }, h('h3', null, 'Access'),
+        isSelf ? h('div', { class: 'em' }, 'You can’t change your own role or status. Ask another admin.') :
+        h('div', { class: 'row' }, role,
+          act('Save role', function () { return api('PATCH', '/api/admin/users/' + u.id, { role: role.value }); }),
+          u.status === 'active'
+            ? act('Suspend account', function () { return api('PATCH', '/api/admin/users/' + u.id, { status: 'suspended' }); }, 'Suspend ' + u.email + '? They will be signed out immediately and unable to sign in.')
+            : act('Reinstate account', function () { return api('PATCH', '/api/admin/users/' + u.id, { status: 'active' }); }))),
+
+      h('div', { class: 'sec' }, h('h3', null, 'Plan'),
+        h('div', { class: 'em', style: 'margin-bottom:8px' }, u.subscription
+          ? 'Currently ' + u.subscription.plan + ' (' + (u.subscription.active ? 'active' : u.subscription.status) + ') until ' + fmtDay(u.subscription.currentPeriodEnd)
+          : 'No plan. This user can’t run agents.'),
+        h('div', { class: 'row' }, plan, days, h('span', { class: 'em' }, 'days'),
+          act('Grant / extend', function () { return api('POST', '/api/admin/users/' + u.id + '/subscription', { plan: plan.value, days: Number(days.value) || 30 }); }),
+          u.subscription ? act('Remove access', function () { return api('POST', '/api/admin/users/' + u.id + '/subscription', { plan: plan.value, status: 'canceled' }); },
+            'Remove ' + u.email + '’s plan access? (A live Stripe subscription must be cancelled in Stripe separately.)') : null)),
+
+      h('div', { class: 'sec' }, h('h3', null, 'Security'),
+        h('div', { class: 'row' },
+          act('Sign out everywhere', function () { return api('POST', '/api/admin/users/' + u.id + '/revoke-sessions', {}); }),
+          act('Send password reset email', function () { return api('POST', '/api/admin/users/' + u.id + '/send-reset', {}); }),
+          u.mfaEnabled ? act('Reset MFA', function () { return api('POST', '/api/admin/users/' + u.id + '/reset-mfa', {}); }, 'Remove two-factor authentication from ' + u.email + '? Only do this after verifying their identity.') : null)),
+
+      h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:20px' }, h('button', { class: 'btn ghost', onclick: close }, 'Close')));
+    ov.appendChild(m); document.body.appendChild(ov);
+  }
+
+  // ── Audit ──
+  function loadAudit() {
+    var body = document.getElementById('body'); clear(body);
+    api('GET', '/api/admin/audit?limit=100').then(function (d) {
+      if (!d.entries.length) { body.appendChild(h('div', { class: 'empty' }, 'No admin actions recorded yet.')); return; }
+      var tb = h('tbody');
+      d.entries.forEach(function (e) {
+        tb.appendChild(h('tr', null,
+          h('td', { class: 'em' }, fmtDate(e.created_at)),
+          h('td', null, e.actor_email || '—'),
+          h('td', null, h('span', { class: 'badge' }, e.action)),
+          h('td', null, e.target_email || '—'),
+          h('td', { class: 'meta hide-sm' }, e.meta ? JSON.stringify(e.meta) : '')));
+      });
+      body.appendChild(h('table', null, h('thead', null, h('tr', null, h('th', null, 'When'), h('th', null, 'Admin'), h('th', null, 'Action'), h('th', null, 'User'), h('th', { class: 'hide-sm' }, 'Details'))), tb));
+    }).catch(fail);
+  }
+})();
+</script>
+</body>
+</html>
