@@ -140,7 +140,11 @@ export function createAuthRouter({ cfg, store, mailer, log = console }) {
   const LOCKED_MSG = 'Too many failed attempts. Please try again in 15 minutes.';
 
   // ── Public config for the UI ───────────────────────────────
-  router.get('/config', (_req, res) => res.json({ emailEnabled: mailer.enabled }));
+  router.get('/config', (_req, res) => res.json({
+    emailEnabled: mailer.enabled,
+    // true only once a real run has gone through with web search switched on
+    webSearch: !!(cfg.nexgenWebSearch && cfg.webSearchState && cfg.webSearchState.ok && !cfg.webSearchState.off),
+  }));
 
   // ── Sign up ────────────────────────────────────────────────
   router.post('/signup', signupLimit, async (req, res) => {

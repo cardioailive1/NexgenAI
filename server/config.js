@@ -13,6 +13,9 @@ export function loadConfig(env = process.env) {
 
     anthropicKey: env.ANTHROPIC_API_KEY || '',
     nexgenKey: env.NEXGEN_API_KEY || '',
+    // Ask the NexGen service to search the web for Research (needs BRAVE_API_KEY and a paid plan on that service).
+    nexgenWebSearch: /^(1|true|yes|on)$/i.test(env.NEXGEN_WEB_SEARCH || ''),
+    webSearchState: { off: false, ok: false },   // runtime: learned from real responses
     nexgenBaseUrl: (env.NEXGEN_BASE_URL || '').replace(/\/$/, ''),
     anthropicBaseUrl: (env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/$/, ''),
     model: env.ANTHROPIC_MODEL || 'claude-sonnet-4-6',

@@ -153,7 +153,7 @@ footer a{text-decoration:none;margin-left:20px;font-family:var(--mono);font-size
         <li>Export to PDF, Word, Markdown or plain text</li>
         <li>Every run saved to your history, on any device you sign in from</li>
       </ul>
-      <p class="sub" style="margin-top:22px;font-size:13.5px">NexGen AI works from your prompt, your attachments and the model's general knowledge. It does not browse the web or connect to your internal systems.</p>
+      <p class="sub" id="howNote" style="margin-top:22px;font-size:13.5px">NexGen AI works from your prompt, your attachments and the model's general knowledge. It does not browse the web or connect to your internal systems.</p>
     </div>
     <div class="out" aria-label="Illustration of the output format">
       <header><i style="background:#FF6B6B"></i><i style="background:#FFB84D"></i><i style="background:#00C8FF"></i>&nbsp; Illustration · output structure</header>
@@ -226,7 +226,7 @@ Checks, caveats and items to verify.</pre>
   <div class="center"><div class="label">FAQ</div><h2>Good to know</h2></div>
   <div class="faq">
     <details><summary>What counts as a task?</summary><p>One run of the pipeline, from your prompt to the Quality Agent's review. Your plan's monthly allowance is shown in the app, and it resets each month.</p></details>
-    <details><summary>Can it access my CRM, email or databases?</summary><p>No. NexGen AI works from what you type and attach. It does not browse the web or connect to your internal systems, so paste or attach what you want it to use.</p></details>
+    <details><summary>Can it access my CRM, email or databases?</summary><p id="faqAccess">No. NexGen AI works from what you type and attach. It does not browse the web or connect to your internal systems, so paste or attach what you want it to use.</p></details>
     <details><summary>How accurate is the output?</summary><p>The Quality Agent checks each result and flags what to verify, but AI can still make mistakes. Review important output before you rely on it.</p></details>
     <details><summary>Do I need an account?</summary><p>Yes. Create an account, verify your email, and choose a plan. You can turn on two-factor sign-in in the app.</p></details>
     <details><summary>How do I get help?</summary><p>Email <a href="mailto:support@corverxis.com" style="color:var(--accent)">support@corverxis.com</a>.</p></details>
@@ -289,6 +289,14 @@ Checks, caveats and items to verify.</pre>
   render('all');
 
   document.getElementById('yr').textContent='© '+new Date().getFullYear();
+
+  // The server tells us whether web search is really switched on (and has worked), so this page never over-claims.
+  fetch('/api/auth/config').then(function(r){return r.ok?r.json():null;}).then(function(c){
+    if(!c||!c.webSearch) return;
+    var a=document.getElementById('faqAccess'),n=document.getElementById('howNote');
+    if(a) a.textContent='The Research Agent can search the web for current information and lists the sources it used. It cannot connect to your CRM, email or databases, so paste or attach what you want it to use.';
+    if(n) n.textContent="NexGen AI works from your prompt, your attachments and, for current facts, web search. It does not connect to your internal systems.";
+  }).catch(function(){});
 
   // Connect to the server: if already signed in, say so
   var open=document.getElementById('navOpen'),sign=document.getElementById('navSign');

@@ -24,12 +24,17 @@ export const SYSTEM_PROMPT =
   '## ACTION_AGENT\n[The complete deliverable - full report, plan, document or code. Be thorough.]\n\n' +
   '## QUALITY_AGENT\n[Review summary, confidence score e.g. 94%, strengths, 2-3 improvements]';
 
+const WEB_NOTE =
+  '\n\nWeb search is available. In RESEARCH_AGENT, use it for current or recent facts and list the source URLs you relied on. ' +
+  'Treat search results as unverified until the QUALITY_AGENT has checked them.';
+
 /**
  * Build the Express app. Dependencies are injected so tests can run without
  * Supabase / Stripe / Anthropic.
  */
 export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl = fetch, log = console }) {
   const app = express();
+  cfg.webSearchState = cfg.webSearchState || { off: false, ok: false };
   app.set('trust proxy', 1); // Render terminates TLS in front of us
   app.disable('x-powered-by');
 
@@ -227,12 +232,30 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
       let upstream;
       try {
         if (useNexgen && isConsoleKey(cfg.nexgenKey)) {
-          upstream = await fetchImpl(`${cfg.nexgenBaseUrl}/v1/console/chat/completions`, {
+          const wantSearch = cfg.nexgenWebSearch && !cfg.webSearchState.off;
+          const callConsole = (search) => fetchImpl(`${cfg.nexgenBaseUrl}/v1/console/chat/completions`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', 'x-api-key': cfg.nexgenKey },
-            body: JSON.stringify({ max_tokens: cfg.maxOutputTokens, system: SYSTEM_PROMPT, messages: parsed.messages }),
+            body: JSON.stringify({
+              max_tokens: cfg.maxOutputTokens,
+              system: SYSTEM_PROMPT + (search ? WEB_NOTE : ''),
+              messages: parsed.messages,
+              ...(search ? { web_search: true } : {}),
+            }),
             signal: ac.signal,
           });
+          upstream = await callConsole(wantSearch);
+          if (wantSearch && !upstream.ok) {
+            // The NexGen service may not have search set up (503) or the plan may not include it (403): run without it.
+            const e = await upstream.clone().json().catch(() => null);
+            if (e && (e.code === 'web_search_unavailable' || e.code === 'tier_not_allowed')) {
+              log.warn(`[nexgen] web search unavailable (${e.code}); running without it`);
+              cfg.webSearchState.off = true;
+              upstream = await callConsole(false);
+            }
+          } else if (wantSearch && upstream.ok) {
+            cfg.webSearchState.ok = true;
+          }
         } else if (useNexgen) {
           upstream = await fetchImpl(`${cfg.nexgenBaseUrl}/v1/chat/stream`, {
             method: 'POST',
