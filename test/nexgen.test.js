@@ -103,3 +103,47 @@ test('run history: saved per user server-side, private, deletable', async () => 
     assert.equal((await anon.get('/api/history')).status, 401);
   } finally { await ctx.close(); }
 });
+
+const CONSOLE_OK = () => new Response(JSON.stringify({ content: [{ text: '## RESEARCH_AGENT\nsourced' }], usage: {} }), { status: 200, headers: { 'content-type': 'application/json' } });
+const bodyOf = (call) => JSON.parse(call.init.body);
+
+test('web search: off by default; on when enabled (flag + note), and the public config only says so after it worked', async () => {
+  const off = await boot({ paymentsRequired: false, anthropicKey: '', nexgenKey: 'nxr_sk_T', nexgenBaseUrl: 'https://n.test' });
+  try {
+    const u = await registerAndLogin(off, 'ws0@x.com'); off.nextUpstream = CONSOLE_OK;
+    await (await u.c.post('/api/run', { messages: [{ role: 'user', content: 'go' }] })).text();
+    assert.equal(bodyOf(off.upstreamCalls.at(-1)).web_search, undefined);
+  } finally { await off.close(); }
+
+  const on = await boot({ paymentsRequired: false, anthropicKey: '', nexgenKey: 'nxr_sk_T', nexgenBaseUrl: 'https://n.test', nexgenWebSearch: true });
+  try {
+    const u = await registerAndLogin(on, 'ws1@x.com'); on.nextUpstream = CONSOLE_OK;
+    assert.equal((await (await fetch(`${on.base}/api/auth/config`)).json()).webSearch, false, 'not claimed before it has worked');
+    await (await u.c.post('/api/run', { messages: [{ role: 'user', content: 'latest news?' }] })).text();
+    const b = bodyOf(on.upstreamCalls.at(-1));
+    assert.equal(b.web_search, true);
+    assert.match(b.system, /Web search is available/);
+    assert.equal((await (await fetch(`${on.base}/api/auth/config`)).json()).webSearch, true);
+  } finally { await on.close(); }
+});
+
+test('web search: if the NexGen service cannot search, the run still succeeds without it', async () => {
+  const ctx = await boot({ paymentsRequired: false, anthropicKey: '', nexgenKey: 'nxr_sk_T', nexgenBaseUrl: 'https://n.test', nexgenWebSearch: true });
+  try {
+    const u = await registerAndLogin(ctx, 'ws2@x.com');
+    let n = 0;
+    ctx.nextUpstream = () => (n++ === 0
+      ? new Response(JSON.stringify({ error: 'Web search is not set up on this server yet.', code: 'web_search_unavailable' }), { status: 503 })
+      : CONSOLE_OK());
+    const r = await u.c.post('/api/run', { messages: [{ role: 'user', content: 'go' }] });
+    const body = await r.text();
+    assert.equal(r.status, 200); assert.match(body, /sourced/);
+    assert.equal(bodyOf(ctx.upstreamCalls.at(-2)).web_search, true);
+    assert.equal(bodyOf(ctx.upstreamCalls.at(-1)).web_search, undefined);
+    assert.equal((await (await fetch(`${ctx.base}/api/auth/config`)).json()).webSearch, false);
+    // later runs don't keep retrying search
+    ctx.nextUpstream = CONSOLE_OK;
+    await (await u.c.post('/api/run', { messages: [{ role: 'user', content: 'again' }] })).text();
+    assert.equal(bodyOf(ctx.upstreamCalls.at(-1)).web_search, undefined);
+  } finally { await ctx.close(); }
+});

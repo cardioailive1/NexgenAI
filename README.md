@@ -29,6 +29,9 @@ Payment Links must carry `client_reference_id` (the app appends the user id). We
 ## NexGen Lab as the AI backend (optional)
 Set `NEXGEN_BASE_URL` (your NexGen service URL) and `NEXGEN_API_KEY` (nxr_sk_...) instead of `ANTHROPIC_API_KEY`. The app calls `POST /v1/chat/stream` and translates its stream. If `ANTHROPIC_API_KEY` is also set, Anthropic is used.
 
+### Web search (optional)
+Set `NEXGEN_WEB_SEARCH=true` to ask the NexGen service to search the web for the Research Agent. The NexGen service must have `BRAVE_API_KEY` set and the organisation must be on a paid plan; if not, runs automatically continue without search. The marketing page only says search is available after a run has actually gone through with it on.
+
 ## Important
 Rotate the Anthropic key that was hardcoded in the original HTML file.
 
