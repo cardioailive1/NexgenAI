@@ -2,6 +2,9 @@
 
 Multi-agent AI product (Research → Analysis → Action → Quality). Node/Express backend, Render Postgres, own login + roles, Stripe payment wall, Anthropic key kept server-side.
 
+## Pages
+`/` is the marketing page, `/app` is the product, `/admin` is the admin panel. Email links (`/?verify=`, `/?reset=`) and the Stripe return (`/?checkout=success`) land on `/` and are forwarded to `/app` automatically.
+
 ## Deploy on Render
 1. Create a Render Postgres database; copy its **Internal Database URL**.
 2. On the web service set: `DATABASE_URL`, `APP_SECRET` (`openssl rand -hex 32`; never change later), `APP_URL`, `ANTHROPIC_API_KEY`, and for email `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_EMAILS`. Or use the Blueprint (`render.yaml`), which wires the database and `APP_SECRET`.

@@ -57,7 +57,7 @@
   <div><div class="brand">NexGen <b>AI</b> · Admin</div><div class="tag">CORVERXIS TECHNOLOGIES</div></div>
   <div class="sp"></div>
   <span id="who" class="em"></span>
-  <a href="/">← Back to app</a>
+  <a href="/app">← Back to app</a>
 </header>
 <main id="root"><div class="empty">Loading…</div></main>
 
@@ -115,7 +115,7 @@
     document.getElementById('who').textContent = me.user.email;
     render();
   }).catch(function (e) {
-    if (e.status === 401) { window.location.href = '/'; return; }
+    if (e.status === 401) { window.location.href = '/app'; return; }
     denied(e.message);
   });
 

@@ -23,8 +23,11 @@ after(() => ctx.close());
 
 test('health check and static frontend are served; no secrets or third-party scripts in the page', async () => {
   assert.equal((await fetch(`${ctx.base}/healthz`)).status, 200);
-  const html = await (await fetch(`${ctx.base}/`)).text();
-  assert.ok(html.includes('NexGen'));
+  const land = await (await fetch(`${ctx.base}/`)).text();
+  const html = await (await fetch(`${ctx.base}/app`)).text();
+  assert.ok(land.includes('NexGen AI') && land.includes('Get started'), 'marketing page at /');
+  assert.ok(html.includes('NexGen') && html.includes('id="prompt"'), 'the app itself is at /app');
+  assert.ok(!/<script[^>]+src=["']https?:/i.test(land) && !land.includes('sk-ant') && !land.includes('api.anthropic.com'));
   assert.ok(!html.includes('sk-ant'), 'API key must not be in the page');
   assert.ok(!/supabase-js|supabase\.co|createClient|_supaInst/i.test(html), 'Supabase client must be gone from the frontend');
   assert.ok(!html.includes('api.anthropic.com'));
@@ -201,4 +204,17 @@ test('webhook: starter amount → starter plan; one-time payments grant ~30 days
 
   await ctx.store.upsertSubscription({ user_id: alice.user.id, plan: 'pro', status: 'active', current_period_end: new Date(Date.now() - 5 * 86400e3).toISOString() });
   assert.equal((await run(alice.c, msgs)).status, 402);
+});
+
+
+test('landing page: honest claims, plan numbers match the server config, links point at the app', async () => {
+  const land = await (await fetch(`${ctx.base}/`)).text();
+  const bad = /NexAgent|Ultra|nxagent\.studio|free trial|FedRAMP|SOC 2 Type II|ISO 27001|Fortune 500|pip install|\$2\.4B|Salesforce|200\+/i.exec(land);
+  assert.equal(bad, null, 'landing page must not make claims the product cannot back up: ' + (bad && bad[0]));
+  assert.ok(land.includes(`$${ctx.cfg.plans.starter.amount / 100}`) && land.includes(`${ctx.cfg.plans.starter.monthlyRuns} agent tasks`));
+  assert.ok(land.includes(`$${ctx.cfg.plans.pro.amount / 100}`) && land.includes(`${ctx.cfg.plans.pro.monthlyRuns} agent tasks`));
+  assert.ok(land.includes('support@corverxis.com') && land.includes('href="/app"'));
+  // email / Stripe links still arrive at "/" and are handed to the app
+  assert.match(land, /verify\|reset\|checkout/);
+  assert.equal((await fetch(`${ctx.base}/admin`)).status, 200);
 });
