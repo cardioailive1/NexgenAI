@@ -4,17 +4,16 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>NexGen AI — Corverxis Technologies</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0F2645;--surface:#162E52;--panel:#1B3560;
-  --border:rgba(0,200,255,.12);--border2:rgba(0,200,255,.28);
-  --fg:#EEF4F8;--dim:#9BC0D8;--muted:#5A84A8;
-  --accent:#00C8FF;--accent2:#0099CC;--adim:rgba(0,200,255,.12);
-  --black:#0F2645;--dark:#162E52;
-  --fm:'DM Mono',monospace;--fd:'Playfair Display',serif;--fs:'DM Sans',sans-serif;
+  --bg:#00223D;--surface:#032B4A;--panel:#033257;
+  --border:rgba(0,200,255,.12);--border2:rgba(0,200,255,.24);
+  --fg:#FFFFFF;--dim:#A9C2D6;--muted:#8FB0C9;
+  --accent:#00C8FF;--accent2:#00A9DB;--adim:rgba(0,200,255,.12);
+  --black:#001A30;--dark:#001A30;--red:#FF8A8A;--gold:#FFC85C;
+  --fm:'JetBrains Mono',ui-monospace,Menlo,monospace;--fd:'Plus Jakarta Sans',Inter,system-ui,sans-serif;--fs:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;--font-m:'JetBrains Mono',ui-monospace,Menlo,monospace;
 }
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--fs);font-size:14px}
 
@@ -105,9 +104,9 @@ textarea#prompt:focus{border-color:var(--border2)}
 .out-btn.primary{background:var(--accent);color:var(--black);border-color:var(--accent);font-weight:700}
 
 /* SLIDE PANELS */
-.overlay{position:fixed;inset:0;background:rgba(15,38,69,.7);z-index:400;display:none}
+.overlay{position:fixed;inset:0;background:rgba(0,26,48,.7);z-index:400;display:none}
 .overlay.on{display:block}
-.panel{position:fixed;top:50px;right:0;bottom:0;width:500px;max-width:90vw;background:var(--dark);border-left:1px solid var(--border2);z-index:500;display:none;flex-direction:column;box-shadow:-6px 0 30px rgba(15,38,69,.7)}
+.panel{position:fixed;top:50px;right:0;bottom:0;width:500px;max-width:90vw;background:var(--dark);border-left:1px solid var(--border2);z-index:500;display:none;flex-direction:column;box-shadow:-6px 0 30px rgba(0,26,48,.7)}
 .panel.on{display:flex;animation:slideIn .2s ease}
 @keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
 .ph{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
@@ -147,12 +146,12 @@ textarea#prompt:focus{border-color:var(--border2)}
 .i-cat{font-family:var(--fm);font-size:7.5px;color:var(--muted)}
 
 /* MODALS */
-.modal-ovl{position:fixed;inset:0;background:rgba(15,38,69,.88);z-index:9000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px);padding:20px}
+.modal-ovl{position:fixed;inset:0;background:rgba(0,26,48,.88);z-index:9000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px);padding:20px}
 .modal-ovl.open{display:flex;animation:fadeIn .18s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
 /* UPGRADE WALL */
-.upgrade-wall{position:fixed;inset:0;background:rgba(15,38,69,.96);z-index:9999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(20px);padding:20px}
+.upgrade-wall{position:fixed;inset:0;background:rgba(0,26,48,.96);z-index:9999;display:none;align-items:center;justify-content:center;backdrop-filter:blur(20px);padding:20px}
 .upgrade-wall.on{display:flex}
 .upload-btn{width:34px;height:34px;border-radius:7px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.2);color:var(--accent);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;line-height:1;font-weight:300}
 .upload-btn:hover{background:rgba(0,200,255,.15);border-color:rgba(0,200,255,.4)}
@@ -188,27 +187,167 @@ textarea#prompt:focus{border-color:var(--border2)}
 }
 
 /* ── INTEGRATION MODAL ── */
-.int-modal-overlay{position:fixed;inset:0;background:rgba(15,38,69,.88);z-index:9000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px);padding:20px}
+.int-modal-overlay{position:fixed;inset:0;background:rgba(0,26,48,.88);z-index:9000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px);padding:20px}
 .int-modal-overlay.open{display:flex;animation:fadeIn .18s ease}
-.int-modal-box{background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:14px;max-width:540px;width:100%;max-height:88vh;overflow-y:auto;position:relative}
+.int-modal-box{background:#032B4A;border:1px solid rgba(0,200,255,.2);border-radius:14px;max-width:540px;width:100%;max-height:88vh;overflow-y:auto;position:relative}
 .int-modal-top{padding:22px 24px 18px;border-bottom:1px solid rgba(0,200,255,.08)}
 .int-modal-body{padding:20px 24px}
 .int-modal-footer{padding:16px 24px;border-top:1px solid rgba(0,200,255,.08);display:flex;gap:10px}
 
 
 /* ── AGENT MODAL ── */
-.agl-modal-overlay{position:fixed;inset:0;background:rgba(15,38,69,.88);z-index:9000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px);padding:20px}
+.agl-modal-overlay{position:fixed;inset:0;background:rgba(0,26,48,.88);z-index:9000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(12px);padding:20px}
 .agl-modal-overlay.open{display:flex;animation:fadeIn .18s ease}
-.agl-modal-box{background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:14px;max-width:600px;width:100%;max-height:88vh;overflow-y:auto}
+.agl-modal-box{background:#032B4A;border:1px solid rgba(0,200,255,.2);border-radius:14px;max-width:600px;width:100%;max-height:88vh;overflow-y:auto}
 
+
+/* ═════ BRAND REDESIGN (Corverxis navy + cyan) ═════ */
+html,body{font-size:14px;-webkit-font-smoothing:antialiased;background:radial-gradient(900px 500px at 78% -10%,rgba(0,200,255,.10),transparent 60%),#00223D}
+:focus-visible{outline:2px solid #00C8FF;outline-offset:2px}
+button{font-family:var(--fs)}
+.nav{height:60px;padding:0 20px;background:rgba(0,26,48,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border2);gap:10px;position:relative;z-index:60}
+.nav-brand .nav-logo{width:36px;height:36px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.3);box-shadow:0 0 18px rgba(0,200,255,.18)}
+.nav-name{font-family:var(--fd);font-weight:800;font-size:17px;letter-spacing:-.02em}
+.nav-badge{font-size:9px;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.nav-btn{font-family:var(--fs);font-size:13px;font-weight:500;padding:8px 14px;border-radius:10px;letter-spacing:0}
+.nav-btn.ghost{border-color:var(--border2);color:#C9DAE7;background:rgba(0,200,255,.04)}
+.nav-btn.ghost:hover{background:rgba(0,200,255,.12);border-color:rgba(0,200,255,.5);color:#fff}
+.nav-btn.primary{background:#00C8FF;color:#001A30;font-weight:700;box-shadow:0 0 24px rgba(0,200,255,.28)}
+.nav-btn.primary:hover{opacity:1;box-shadow:0 0 32px rgba(0,200,255,.45);transform:translateY(-1px)}
+#naUserPill{font-family:var(--fm)!important;border-radius:999px!important;padding:7px 14px!important;font-size:11px!important;background:rgba(0,200,255,.08)!important;border:1px solid rgba(0,200,255,.35)!important}
+.trial-bar{background:linear-gradient(90deg,transparent,rgba(0,200,255,.08),transparent);padding:7px 16px;border-bottom:1px solid var(--border)}
+.trial-bar button{font-family:var(--fs)!important;font-size:12px!important;font-weight:600!important;padding:6px 12px!important;border-radius:8px!important}
+#trialTxt{font-family:var(--fs)!important;font-size:12.5px!important;color:#C9DAE7!important}
+.app{height:calc(100vh - 100px)}
+.sidebar{width:272px;background:#001A30;border-right:1px solid var(--border2);padding-bottom:8px}
+.sb-section{padding:16px 14px 10px;border-bottom:0}
+.sb-label{font-size:10px;letter-spacing:.2em;color:#4FC9F0;margin-bottom:10px;font-weight:500}
+.sb-status{background:rgba(0,200,255,.06);border:1px solid rgba(0,200,255,.22);border-radius:12px;padding:11px 12px}
+.sb-status-dot{width:8px;height:8px;box-shadow:0 0 10px #00C8FF}
+.sb-status div div{font-family:var(--fm)}
+.sb-action,.sb-tmpl{position:relative;border-radius:12px;background:transparent;border:1px solid transparent;color:#C9DAE7;font-family:var(--fs);font-size:13.5px;padding:10px 12px;margin-bottom:4px;transition:background .15s,border-color .15s,color .15s}
+.sb-tmpl{font-size:13px;padding:9px 12px}
+.sb-action:hover,.sb-tmpl:hover{background:rgba(0,200,255,.09);border-color:rgba(0,200,255,.22);color:#fff}
+.sb-action:hover::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:#00C8FF}
+.sb-action>span:first-child{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(0,200,255,.1);border:1px solid rgba(0,200,255,.22);font-size:16px!important;flex:none}
+.sb-action div div:last-child{font-family:var(--fs)!important;font-size:12px!important;color:var(--muted)!important}
+.sb-action-count{font-size:10px;padding:3px 8px;border-radius:999px;font-weight:600}
+.pipe-row{border-radius:10px;padding:8px 10px;background:rgba(0,200,255,.03);border-color:var(--border)}
+.pipe-row span{font-family:var(--fs)!important;font-size:13px!important}
+.pipe-row span[id^=ps-]{font-family:var(--fm)!important;font-size:10px!important}
+.pipe-row.active{background:rgba(0,200,255,.12);border-color:rgba(0,200,255,.45);box-shadow:0 0 18px rgba(0,200,255,.12)}
+.stat-lbl,.stat-val{font-size:11px}
+.sb-bottom{background:#001A30;border-top:1px solid var(--border2);padding:14px}
+.workspace{background:transparent}
+.ws-toolbar{background:rgba(3,43,74,.7);padding:10px 20px;border-bottom:1px solid var(--border)}
+.ws-toolbar>span{font-size:12px!important}
+.ws-dots{display:none}
+.feed{padding:22px clamp(16px,4vw,48px);gap:14px}
+.welcome{gap:12px;max-width:620px;margin:0 auto}
+.welcome>div:first-child{width:76px;height:76px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.3);box-shadow:0 0 50px rgba(0,200,255,.22);font-size:34px!important}
+.welcome>div:nth-child(2){font-family:var(--fd);font-size:30px!important;font-weight:800;letter-spacing:-.03em}
+.welcome>div:nth-child(3){font-size:15px!important;color:#A9C2D6!important;max-width:480px!important}
+.chip{font-family:var(--fs);font-size:13px;padding:7px 14px;border-radius:999px;background:rgba(0,200,255,.08)}
+.msg-row{gap:12px}
+.av{width:36px;height:36px;border-radius:11px;background:rgba(0,200,255,.08);border-color:rgba(0,200,255,.3)}
+.av.user{background:#00C8FF;color:#001A30}
+.bubble{background:#032B4A;border:1px solid var(--border2);border-radius:6px 16px 16px 16px;padding:14px 18px;font-size:14.5px;line-height:1.7;box-shadow:0 8px 28px rgba(0,10,20,.25)}
+.bubble.user{background:rgba(0,200,255,.1);border-color:rgba(0,200,255,.4);border-radius:16px 6px 16px 16px}
+.bubble.sys{font-family:var(--fm);font-size:12px;background:rgba(0,26,48,.7)}
+.agent-lbl{font-size:10px;letter-spacing:.18em;color:#4FC9F0;font-weight:500;margin-bottom:6px}
+.input-bar{background:rgba(0,26,48,.92);backdrop-filter:blur(12px);border-top:1px solid var(--border2);padding:14px clamp(14px,4vw,48px) 12px}
+.input-row{background:#032B4A;border:1px solid rgba(0,200,255,.42);border-radius:16px;padding:10px;box-shadow:0 0 40px rgba(0,200,255,.08)}
+.input-row:focus-within{box-shadow:0 0 0 3px rgba(0,200,255,.2),0 0 40px rgba(0,200,255,.12)}
+textarea#prompt{background:transparent;border:0;font-size:15px;line-height:1.5;padding:8px 6px;color:#fff}
+textarea#prompt:focus{border:0;outline:none}
+textarea#prompt::placeholder{color:#8FB0C9}
+#runBtn{font-family:var(--fs);font-size:14px;font-weight:700;padding:0 22px;border-radius:12px;height:42px;background:#00C8FF;color:#001A30;box-shadow:0 0 24px rgba(0,200,255,.28);transition:box-shadow .15s,transform .15s}
+#runBtn:hover{opacity:1;box-shadow:0 0 34px rgba(0,200,255,.5);transform:translateY(-1px)}
+.upload-btn{width:42px;height:42px;border-radius:12px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.3)}
+.hint{font-size:11.5px;font-family:var(--fs)}
+.input-hint{margin-top:8px;padding:0 4px}
+.out-panel,.out-header,.out-toolbar{background:#032B4A}
+.out-content{font-size:15px;line-height:1.75;padding:22px 26px}
+.out-btn{font-family:var(--fs);font-size:12.5px;font-weight:500;padding:7px 14px;border-radius:9px;border-color:var(--border2);color:#C9DAE7}
+.out-btn:hover{background:rgba(0,200,255,.1)}
+.out-btn.primary{background:#00C8FF;color:#001A30;box-shadow:0 0 18px rgba(0,200,255,.25)}
+.out-content h1{font-family:var(--fd);font-size:24px;letter-spacing:-.02em;border-bottom:1px solid var(--border2)}
+.out-content h2{font-family:var(--fd);font-size:18px;border-bottom:0}
+.out-content h3{font-size:11px;letter-spacing:.18em;color:#4FC9F0}
+.out-content p,.out-content li{color:#C9DAE7}
+.out-content th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#4FC9F0}
+.overlay{background:rgba(0,10,20,.65);backdrop-filter:blur(4px)}
+.panel{top:60px;background:#001A30;border-left:1px solid rgba(0,200,255,.3);box-shadow:-24px 0 60px rgba(0,0,0,.4);width:560px}
+.ph{padding:18px 20px;background:#032B4A}
+.ph-title{font-family:var(--fd);font-size:17px;font-weight:700}
+.ph-count{font-size:11px;padding:3px 10px}
+.ph-x{width:34px;height:34px;border-radius:10px;border:1px solid var(--border2);background:rgba(0,200,255,.06);font-size:15px;color:#C9DAE7}
+.ph-x:hover{background:rgba(0,200,255,.15)}
+.p-search input{font-family:var(--fs);font-size:14px;padding:11px 14px;border-radius:12px;background:#00223D}
+.p-search input:focus{box-shadow:0 0 0 3px rgba(0,200,255,.2)}
+.p-cat{font-family:var(--fs);font-size:12.5px;padding:6px 14px;border-radius:999px}
+.p-cat.on,.p-cat:hover{background:rgba(0,200,255,.18);box-shadow:inset 0 0 0 1px rgba(0,200,255,.45);color:#fff}
+.a-card,.i-card{border-radius:14px;background:#032B4A;border-color:var(--border);padding:16px}
+.a-card:hover,.i-card:hover{border-color:rgba(0,200,255,.5);background:#033257;box-shadow:0 10px 30px rgba(0,10,20,.35),0 0 24px rgba(0,200,255,.08)}
+.a-icon{width:42px;height:42px;border-radius:12px;background:rgba(0,200,255,.1);border:1px solid rgba(0,200,255,.25);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.a-name{font-family:var(--fd);font-size:14.5px;font-weight:700}
+.a-role{font-size:10px;letter-spacing:.14em;color:#4FC9F0}
+.a-desc{font-size:12.5px;color:#A9C2D6}
+.a-tag{font-size:10px;padding:2px 8px}
+.a-deploy{font-family:var(--fs);font-size:12px;font-weight:700;padding:6px 14px;border-radius:9px;box-shadow:0 0 16px rgba(0,200,255,.3)}
+.a-status{font-size:9.5px}
+.i-name{font-family:var(--fs);font-size:12.5px;color:#fff}
+.i-cat{font-size:10.5px}
+.agl-modal-box,.int-modal-box{background:#032B4A;border:1px solid rgba(0,200,255,.35);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 60px rgba(0,200,255,.08)}
+.agl-modal-name,.int-modal-name{font-family:var(--fd)}
+.btn-primary{background:#00C8FF;color:#001A30;border:0;border-radius:12px;font-family:var(--fs);font-weight:700;box-shadow:0 0 24px rgba(0,200,255,.28);cursor:pointer}
+.btn-primary:hover{box-shadow:0 0 34px rgba(0,200,255,.5)}
+.toast{background:#032B4A;border:1px solid rgba(0,200,255,.45);border-radius:12px;font-family:var(--fs);font-size:14px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.upgrade-wall>div{background:#032B4A!important;border:1px solid rgba(0,200,255,.35)!important;border-radius:22px!important;box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 70px rgba(0,200,255,.1)}
+.na-auth-tab{font-family:var(--fs);font-size:13px;font-weight:600;padding:10px;border-radius:9px;color:#A9C2D6}
+.na-auth-tab.active{background:rgba(0,200,255,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(0,200,255,.45)}
+#naAuthWall{background:radial-gradient(900px 600px at 85% 0,rgba(0,200,255,.14),transparent 60%),#001A30!important}
+#naAuthWall input{font-family:var(--fs)!important;font-size:15px!important;background:#001A30!important;border:1px solid rgba(0,200,255,.3)!important;border-radius:10px!important;padding:12px 13px!important;color:#fff!important}
+#naAuthWall input:focus{outline:none;border-color:#00C8FF!important;box-shadow:0 0 0 3px rgba(0,200,255,.2)}
+#naAuthWall button[id^=naBtn]{font-family:var(--fs)!important;font-size:15px!important;border-radius:10px!important;padding:13px!important;box-shadow:0 0 24px rgba(0,200,255,.28)}
+#naAuthWall [style*="monospace"]{font-family:var(--fm)!important}
+#naAuthWall [style*="font-size:26px"]{font-family:var(--fd);font-size:34px!important;letter-spacing:-.03em;line-height:1.1!important}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(0,200,255,.2);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+
+/* modal internals */
+.agl-modal-top,.int-modal-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:22px 26px 18px;border-bottom:1px solid rgba(0,200,255,.18)}
+.agl-modal-icon,.int-modal-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:rgba(0,200,255,.1);border:1px solid rgba(0,200,255,.3);box-shadow:0 0 24px rgba(0,200,255,.15);flex:none}
+.agl-modal-name,.int-modal-name{font-family:var(--fd);font-size:21px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.agl-modal-meta,.int-modal-cat{font-family:var(--fm);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#4FC9F0;margin-top:3px}
+.agl-modal-body,.int-modal-body{padding:22px 26px}
+.agl-modal-desc,.int-modal-desc{font-size:14.5px;line-height:1.7;color:#C9DAE7;margin-bottom:20px}
+.agl-modal-two,.int-modal-two{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:20px}
+.agl-modal-sec,.int-modal-sec{font-family:var(--fm);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#4FC9F0;margin-bottom:10px}
+.agl-modal-list,.int-modal-list{list-style:none;display:flex;flex-direction:column;gap:7px}
+.agl-modal-list li,.int-modal-list li{position:relative;padding-left:20px;font-size:13.5px;line-height:1.5;color:#C9DAE7}
+.agl-modal-list li::before,.int-modal-list li::before{content:"";position:absolute;left:2px;top:7px;width:7px;height:7px;border-radius:50%;background:#00C8FF;box-shadow:0 0 8px rgba(0,200,255,.6)}
+.agl-list-green li::before{background:#4FD6A5;box-shadow:0 0 8px rgba(79,214,165,.5)}
+.agl-modal-tags,.int-modal-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.agl-modal-tags>*,.int-modal-tags>*{font-family:var(--fm);font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(0,200,255,.1);border:1px solid rgba(0,200,255,.28);color:#7DE8F8}
+.agl-modal-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.agl-metric{background:rgba(0,26,48,.6);border:1px solid rgba(0,200,255,.18);border-radius:14px;padding:14px;text-align:center}
+.agl-metric-num{font-family:var(--fd);font-size:22px;font-weight:800;color:#00C8FF}
+.agl-metric-label{font-size:11.5px;color:#A9C2D6;margin-top:2px}
+.int-modal-setup{font-size:13px;line-height:1.6;color:#A9C2D6;padding:12px 14px;border-radius:12px;background:rgba(0,200,255,.06);border:1px solid rgba(0,200,255,.18)}
+.agl-modal-footer,.int-modal-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 26px;border-top:1px solid rgba(0,200,255,.18);background:rgba(0,26,48,.5);border-radius:0 0 20px 20px}
+.agl-modal-footer .btn-primary{display:inline-flex;align-items:center;gap:8px;padding:12px 22px!important;font-size:14px!important}
+@media(max-width:700px){.agl-modal-two,.int-modal-two{grid-template-columns:1fr}.agl-modal-metrics{grid-template-columns:1fr 1fr 1fr}.nav{height:auto;flex-wrap:wrap;padding:8px 12px}.nav .nav-btn{padding:6px 10px;font-size:12px}#naMFANavBtn,.nav-badge{display:none!important}.nav>div[style*="margin-left:auto"]{margin-left:0!important;flex-wrap:wrap;width:100%}textarea#prompt{min-height:56px}.upload-btn{width:38px;height:38px}.app{height:auto;min-height:60vh}html,body{overflow:auto}.input-bar{position:sticky;bottom:0}}
+@media(max-width:900px){.sidebar{display:none}.nav-badge,#billingBtn{display:none!important}.panel{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="nxMark" viewBox="0 0 100 100" fill="none"><polygon points="50.0,6.0 88.1,28.0 88.1,72.0 50.0,94.0 11.9,72.0 11.9,28.0" stroke="#00C8FF" stroke-width="2.6" fill="rgba(0,200,255,.08)"/><polygon points="50.0,20.0 76.0,35.0 76.0,65.0 50.0,80.0 24.0,65.0 24.0,35.0" stroke="#00C8FF" stroke-width="1.6" stroke-opacity=".7" fill="none"/><polygon points="50.0,33.0 64.7,41.5 64.7,58.5 50.0,67.0 35.3,58.5 35.3,41.5" stroke="#00C8FF" stroke-width="1.2" stroke-opacity=".55" fill="rgba(0,200,255,.1)"/><line x1="50.0" y1="6.0" x2="50.0" y2="20.0" stroke="#00C8FF" stroke-width="1.2" stroke-opacity=".5"/><line x1="88.1" y1="28.0" x2="76.0" y2="35.0" stroke="#00C8FF" stroke-width="1.2" stroke-opacity=".5"/><line x1="88.1" y1="72.0" x2="76.0" y2="65.0" stroke="#00C8FF" stroke-width="1.2" stroke-opacity=".5"/><line x1="50.0" y1="94.0" x2="50.0" y2="80.0" stroke="#00C8FF" stroke-width="1.2" stroke-opacity=".5"/><line x1="11.9" y1="72.0" x2="24.0" y2="65.0" stroke="#00C8FF" stroke-width="1.2" stroke-opacity=".5"/><line x1="11.9" y1="28.0" x2="24.0" y2="35.0" stroke="#00C8FF" stroke-width="1.2" stroke-opacity=".5"/><line x1="50" y1="50" x2="50.0" y2="33.0" stroke="#00C8FF" stroke-width="1" stroke-opacity=".5"/><line x1="50" y1="50" x2="64.7" y2="41.5" stroke="#00C8FF" stroke-width="1" stroke-opacity=".5"/><line x1="50" y1="50" x2="64.7" y2="58.5" stroke="#00C8FF" stroke-width="1" stroke-opacity=".5"/><line x1="50" y1="50" x2="50.0" y2="67.0" stroke="#00C8FF" stroke-width="1" stroke-opacity=".5"/><line x1="50" y1="50" x2="35.3" y2="58.5" stroke="#00C8FF" stroke-width="1" stroke-opacity=".5"/><line x1="50" y1="50" x2="35.3" y2="41.5" stroke="#00C8FF" stroke-width="1" stroke-opacity=".5"/><circle cx="50.0" cy="6.0" r="4" fill="#00C8FF"/><circle cx="88.1" cy="28.0" r="4" fill="#00C8FF"/><circle cx="88.1" cy="72.0" r="4" fill="#00C8FF"/><circle cx="50.0" cy="94.0" r="4" fill="#00C8FF"/><circle cx="11.9" cy="72.0" r="4" fill="#00C8FF"/><circle cx="11.9" cy="28.0" r="4" fill="#00C8FF"/><circle cx="50.0" cy="20.0" r="2.2" fill="#00C8FF"/><circle cx="76.0" cy="35.0" r="2.2" fill="#00C8FF"/><circle cx="76.0" cy="65.0" r="2.2" fill="#00C8FF"/><circle cx="50.0" cy="80.0" r="2.2" fill="#00C8FF"/><circle cx="24.0" cy="65.0" r="2.2" fill="#00C8FF"/><circle cx="24.0" cy="35.0" r="2.2" fill="#00C8FF"/><circle cx="50" cy="50" r="7" fill="#00C8FF"/><circle cx="50" cy="50" r="3.8" fill="#001A30"/><circle cx="50" cy="50" r="1.7" fill="#00C8FF"/></symbol></defs></svg>
 
 <!-- NAV -->
 <nav class="nav">
-  <a class="nav-brand" href="nexagent.html">
-    <div class="nav-logo" style="display:flex;align-items:center"><svg width="22" height="22" viewBox="0 0 28 28" fill="none"><polygon points="14,2 24,7.5 24,20.5 14,26 4,20.5 4,7.5" stroke="#00C8FF" stroke-width="1.5" fill="none"/><polygon points="14,7 20,10.5 20,17.5 14,21 8,17.5 8,10.5" stroke="#00C8FF" stroke-width="1" fill="none" opacity=".6"/><circle cx="14" cy="14" r="2.5" fill="#00C8FF"/><line x1="14" y1="2" x2="14" y2="7" stroke="#00C8FF" stroke-width="1" opacity=".5"/><line x1="4" y1="7.5" x2="8" y2="10.5" stroke="#00C8FF" stroke-width="1" opacity=".5"/></svg></div>
+  <a class="nav-brand" href="/">
+    <div class="nav-logo" style="display:flex;align-items:center"><svg width="26" height="26" aria-hidden="true"><use href="#nxMark"/></svg></div>
     <div class="nav-name">NexGen <span>AI</span></div>
   </a>
   <span class="nav-badge">NexGen AI</span>
@@ -218,7 +357,7 @@ textarea#prompt:focus{border-color:var(--border2)}
     <button class="nav-btn ghost" id="billingBtn" style="display:none" onclick="openBilling()">Billing</button>
     <button class="nav-btn ghost" onclick="showHistory()">&#x1F4BE; History</button>
     <button class="nav-btn ghost" onclick="clearWorkspace()">Clear</button>
-    <a class="nav-btn ghost" href="nexagent.html">&#x2190; Back</a>
+    <a class="nav-btn ghost" href="/">&#x2190; Home</a>
     <button id="naMFANavBtn" onclick="document.getElementById('nxMFASettings').style.display='flex';nxMFALoadStatus();" style="display:none;padding:5px 12px;background:transparent;border:1px solid rgba(0,200,255,.2);color:#00C8FF;border-radius:6px;font-family:monospace;font-size:9px;cursor:pointer" title="Security &amp; MFA">&#x1F512; MFA</button>
     <button id="naAdminBtn" class="nav-btn ghost" style="display:none" onclick="location.href='/admin'">Admin</button>
     <button id="naSignInBtn" onclick="showNAAuth('up')" class="nav-btn primary">Get Access</button>
@@ -264,8 +403,8 @@ textarea#prompt:focus{border-color:var(--border2)}
       </button>
       <button class="sb-action" onclick="openPanel('ints')">
         <span style="font-size:16px">&#x1F517;</span>
-        <div><div style="font-weight:600">200+ Integrations</div><div style="font-size:7.5px;color:var(--muted)">Browse &amp; connect</div></div>
-        <span class="sb-action-count">200+</span>
+        <div><div style="font-weight:600">Integrations</div><div style="font-size:7.5px;color:var(--muted)">Prompt library</div></div>
+        <span class="sb-action-count">Library</span>
       </button>
       <button class="sb-action" onclick="openConnectWizard()" style="border-color:rgba(0,200,255,.2);background:rgba(0,200,255,.04)">
         <span style="font-size:16px">&#x1F50C;</span>
@@ -372,7 +511,7 @@ textarea#prompt:focus{border-color:var(--border2)}
 <div class="toast" id="toast"></div>
 
 <!-- UPGRADE WALL -->
-<div id="planCheck" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(15,38,69,.97);align-items:center;justify-content:center;font-family:monospace;font-size:12px;color:#00C8FF">Checking your subscription…</div>
+<div id="planCheck" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,26,48,.97);align-items:center;justify-content:center;font-family:monospace;font-size:12px;color:#00C8FF">Checking your subscription…</div>
 <div class="upgrade-wall" id="upgradeWall">
   <div style="background:var(--surface);border:1px solid rgba(0,200,255,.25);border-radius:16px;padding:36px;max-width:820px;width:100%;text-align:center;max-height:90vh;overflow-y:auto">
     <div style="font-size:40px;margin-bottom:12px">&#x26A1;</div>
@@ -467,201 +606,7 @@ textarea#prompt:focus{border-color:var(--border2)}
   </div>
 </div>
 
-<div class="divider"></div>
 
-<!-- USE CASES -->
-<section class="section-pad na-cases">
-  <div class="max-w">
-    <div class="scroll-fade">
-      <div class="section-label">Enterprise Deployments</div>
-      <h2 class="section-head">Proven Across<br><em>Every Vertical</em></h2>
-    </div>
-    <div class="na-cases-grid scroll-fade">
-      <div class="na-case">
-        <div class="na-case-sector">Healthcare · Johns Hopkins Health</div>
-        <h4>Clinical Workflow Automation</h4>
-        <p>Deployed 12 specialized clinical agents — intake, coding, prior authorization, and scheduling — reducing administrative burden by 60% and freeing 4 hours/day per clinician.</p>
-        <div class="na-case-metrics">
-          <div class="na-case-metric"><div class="na-case-metric-num" style="color:var(--accent)">60%</div><div class="na-case-metric-label">Admin Reduction</div></div>
-          <div class="na-case-metric"><div class="na-case-metric-num" style="color:var(--accent)">4hr</div><div class="na-case-metric-label">Saved / Clinician / Day</div></div>
-          <div class="na-case-metric"><div class="na-case-metric-num" style="color:var(--gold)">12</div><div class="na-case-metric-label">Agents Deployed</div></div>
-        </div>
-      </div>
-      <div class="na-case">
-        <div class="na-case-sector">Finance · Global Investment Bank</div>
-        <h4>Research & Compliance Intelligence</h4>
-        <p>Multi-agent system processes 40,000 regulatory documents daily, flags compliance risks before trade execution, and generates analyst-grade research summaries in under 90 seconds.</p>
-        <div class="na-case-metrics">
-          <div class="na-case-metric"><div class="na-case-metric-num" style="color:var(--accent)">40K</div><div class="na-case-metric-label">Docs / Day</div></div>
-          <div class="na-case-metric"><div class="na-case-metric-num" style="color:var(--accent)">&lt;90s</div><div class="na-case-metric-label">Research Briefing</div></div>
-          <div class="na-case-metric"><div class="na-case-metric-num" style="color:var(--gold)">$2.1M</div><div class="na-case-metric-label">Analyst Hours Saved</div></div>
-        </div>
-      </div>
-      <div class="na-case">
-        <div class="na-case-sector">Government · US Department of HHS</div>
-        <h4>Medicaid Fraud Detection Network</h4>
-        <p>Network of 8 investigative agents processing 50-state Medicaid claims in real time. Detected $1.8B in fraudulent claims in year one with 94% precision and zero false-positive provider disruptions.</p>
-        <div class="na-case-metrics">
-          <div class="na-case-metric"><div class="na-case-metric-num" style="color:var(--accent)">$1.8B</div><div class="na-case-metric-label">Fraud Detected</div></div>
-          <div class="na-case-metric"><div class="na-case-metric-num" style="color:var(--accent)">94%</div><div class="na-case-metric-label">Precision Rate</div></div>
-          <div class="na-case-metric"><div class="na-case-metric-num" style="color:var(--gold)">50</div><div class="na-case-metric-label">States Covered</div></div>
-        </div>
-      </div>
-      <div class="na-case">
-        <div class="na-case-sector">Manufacturing · Siemens Energy</div>
-        <h4>Predictive Maintenance Intelligence</h4>
-        <p>Continuous sensor monitoring agents analyze 2M+ data points/minute across 340 turbines. Predicted 47 critical failures before they occurred, saving $94M in unplanned downtime.</p>
-        <div class="na-case-metrics">
-          <div class="na-case-metric"><div class="na-case-metric-num" style="color:var(--accent)">2M+</div><div class="na-case-metric-label">Data Points / Min</div></div>
-          <div class="na-case-metric"><div class="na-case-metric-num" style="color:var(--accent)">47</div><div class="na-case-metric-label">Failures Predicted</div></div>
-          <div class="na-case-metric"><div class="na-case-metric-num" style="color:var(--gold)">$94M</div><div class="na-case-metric-label">Downtime Saved</div></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-<!-- HOW IT WORKS -->
-<section class="section-pad na-how">
-  <div class="max-w">
-    <div class="scroll-fade" style="text-align:center;margin-bottom:0">
-      <div class="section-label" style="text-align:center">Getting Started</div>
-      <h2 class="section-head" style="text-align:center">From Zero to<br><em>Deployed in 5 Steps</em></h2>
-    </div>
-    <div class="na-steps scroll-fade">
-
-      <!-- Step 1 -->
-      <div class="na-step" style="cursor:pointer" onclick="var el=document.getElementById('integrations');if(el)el.scrollIntoView({behavior:'smooth'})"
-        onmouseover="this.style.borderColor='rgba(0,200,255,.35)'" onmouseout="this.style.borderColor=''">
-        <div class="na-step-num">1</div>
-        <h4>Connect Your Data</h4>
-        <p>Plug in your enterprise data sources — CRM, ERP, docs, databases — via 200+ one-click connectors. No ETL required.</p>
-        <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
-          <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">Salesforce</span>
-          <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">HubSpot</span>
-          <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">PostgreSQL</span>
-          <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">+197 more</span>
-        </div>
-        <button style="margin-top:14px;width:100%;padding:8px;background:transparent;border:1px solid rgba(0,200,255,.2);color:var(--accent);border-radius:6px;font-family:var(--font-m);font-size:9px;cursor:pointer">
-          Browse Integrations &#x2192;
-        </button>
-      </div>
-
-      <!-- Step 2 -->
-      <div class="na-step" style="cursor:pointer" onclick="var el=document.getElementById('demo');if(el)el.scrollIntoView({behavior:'smooth'})"
-        onmouseover="this.style.borderColor='rgba(0,200,255,.35)'" onmouseout="this.style.borderColor=''">
-        <div class="na-step-num">2</div>
-        <h4>Define Your Workflow</h4>
-        <p>Describe what you want in plain English. NexGen AI designs the multi-agent workflow for you automatically.</p>
-        <div style="margin-top:12px;background:rgba(0,200,255,.04);border:1px solid rgba(0,200,255,.1);border-radius:6px;padding:10px 12px">
-          <div style="font-family:var(--font-m);font-size:9px;color:var(--muted);margin-bottom:4px">Example prompt:</div>
-          <div style="font-size:12px;color:var(--fg);font-style:italic">"Analyse our Q3 sales data and send a summary to Slack every Monday."</div>
-        </div>
-        <button style="margin-top:14px;width:100%;padding:8px;background:transparent;border:1px solid rgba(0,200,255,.2);color:var(--accent);border-radius:6px;font-family:var(--font-m);font-size:9px;cursor:pointer">
-          Try Live Demo &#x2192;
-        </button>
-      </div>
-
-      <!-- Step 3 -->
-      <div class="na-step" style="cursor:pointer" onclick="var el=document.getElementById('agentLibrary');if(el)el.scrollIntoView({behavior:'smooth'})"
-        onmouseover="this.style.borderColor='rgba(0,200,255,.35)'" onmouseout="this.style.borderColor=''">
-        <div class="na-step-num">3</div>
-        <h4>Select Your Agents</h4>
-        <p>Choose from 40+ pre-built specialist agents or build custom ones with the NexGen AI SDK in Python or TypeScript.</p>
-        <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
-          <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">Research Agent</span>
-          <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">Analysis Agent</span>
-          <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">Code Agent</span>
-          <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">+37 more</span>
-        </div>
-        <button style="margin-top:14px;width:100%;padding:8px;background:transparent;border:1px solid rgba(0,200,255,.2);color:var(--accent);border-radius:6px;font-family:var(--font-m);font-size:9px;cursor:pointer">
-          Browse Agents &#x2192;
-        </button>
-      </div>
-
-      <!-- Step 4 -->
-      <div class="na-step" style="cursor:pointer" onclick="var el=document.getElementById('demo');if(el)el.scrollIntoView({behavior:'smooth'})"
-        onmouseover="this.style.borderColor='rgba(0,200,255,.35)'" onmouseout="this.style.borderColor=''">
-        <div class="na-step-num">4</div>
-        <h4>Test & Validate</h4>
-        <p>Run the live demo to test NexGen AI before deploying to production. Every output is reviewable, editable, and exportable.</p>
-        <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
-          <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">Live Streaming</span>
-          <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">Export PDF/Word</span>
-          <span style="font-family:var(--font-m);font-size:8px;padding:3px 9px;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.15);color:var(--accent)">Save History</span>
-        </div>
-        <button onclick="event.stopPropagation();var el=document.getElementById('demo');if(el)el.scrollIntoView({behavior:'smooth'})" style="margin-top:14px;width:100%;padding:8px;background:var(--accent);border:none;color:#0F2645;border-radius:6px;font-family:var(--font-m);font-size:9px;font-weight:700;cursor:pointer">
-          &#x26A1; Run Live Demo &#x2192;
-        </button>
-      </div>
-
-      <!-- Step 5 -->
-      <div class="na-step" style="cursor:pointer" onclick="openSdkDocs()"
-        onmouseover="this.style.borderColor='rgba(0,200,255,.35)'" onmouseout="this.style.borderColor=''">
-        <div class="na-step-num">5</div>
-        <h4>Ship & Monitor</h4>
-        <p>Deploy via the NexGen AI SDK or REST API. Real-time dashboards show every agent action, cost, and outcome with full audit trail.</p>
-        <div style="margin-top:12px;background:rgba(0,200,255,.04);border:1px solid rgba(0,200,255,.1);border-radius:6px;padding:10px 12px;font-family:var(--font-m)">
-          <div style="font-size:8.5px;color:var(--muted);margin-bottom:5px">Deploy in 3 lines:</div>
-          <code style="font-size:11px;color:#7DE8F8">pip install nexagent-sdk</code><br>
-          <code style="font-size:11px;color:#7DE8F8">agent = Agent(name=&quot;MyAgent&quot;)</code><br>
-          <code style="font-size:11px;color:#7DE8F8">agent.deploy(env=&quot;production&quot;)</code>
-        </div>
-        <button style="margin-top:14px;width:100%;padding:8px;background:transparent;border:1px solid rgba(0,200,255,.2);color:var(--accent);border-radius:6px;font-family:var(--font-m);font-size:9px;cursor:pointer">
-          View SDK Docs &#x2192;
-        </button>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<div class="divider"></div>
-
-
-<!-- INTEGRATIONS -->
-<section class="section-pad na-integrations" id="integrations">
-  <div class="max-w">
-    <div class="scroll-fade" style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;margin-bottom:40px">
-      <div>
-        <div class="section-label">Integrations</div>
-        <h2 class="section-head"><em>200+</em> Native<br>Integrations</h2>
-        <p class="section-sub">One-click connections to everything your enterprise already uses. No middleware, no ETL, no professional services. Just plug in and go.</p>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-end">
-        <div class="int-search-wrap">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input class="int-search-input" id="intSearch" type="text" placeholder="Search integrations…" oninput="renderIntGrid()" autocomplete="off"/>
-          <span class="int-count" id="intCount"></span>
-        </div>
-        <div class="int-filters" id="intFilters"></div>
-      </div>
-    </div>
-
-    <!-- Grid -->
-    <div class="na-int-grid" id="intGrid" style="grid-template-columns:repeat(6,1fr)"></div>
-
-    <!-- Empty state -->
-    <div id="intEmpty" style="display:none;text-align:center;padding:48px 20px">
-      <div style="font-size:36px;margin-bottom:10px">🔌</div>
-      <div style="font-family:var(--font-d);font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px">No integrations found</div>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Try a different search or category</div>
-      <button onclick="resetIntGrid()" style="background:transparent;border:1px solid var(--border2);color:var(--muted);font-family:var(--font-m);font-size:10px;letter-spacing:1px;padding:7px 16px;border-radius:4px;cursor:pointer">Clear Filters</button>
-    </div>
-
-    <!-- Connect your own CTA -->
-    <div class="int-custom-cta scroll-fade">
-      <div class="int-custom-icon">🔧</div>
-      <div>
-        <div style="font-family:var(--font-d);font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px">Don't see yours? Build it in minutes.</div>
-        <div style="font-size:13px;color:var(--muted);font-weight:300">The NexGen AI SDK lets you create custom tool integrations with a simple Python or TypeScript interface. Any API becomes an agent tool in under 30 minutes.</div>
-      </div>
-      <button onclick="openSdkDocs()" class="btn-ghost" style="white-space:nowrap;font-size:10px;padding:10px 20px;flex-shrink:0">View SDK Docs →</button>
-    </div>
-  </div>
-</section>
 <!-- INTEGRATION DETAIL MODAL -->
 <div class="int-modal-overlay" id="intModal" onclick="if(event.target===this)closeIntModal()">
   <div class="int-modal-box">
@@ -760,7 +705,7 @@ const AGENTS = [
    caps:['Clinical report parsing (PDF, FHIR, HL7)','Abnormal value detection and flagging','Differential diagnosis suggestions','ICD-10/CPT auto-coding'],
    ints:['Epic','Cerner','FHIR R4','AWS HealthLake'],
    tags:['HIPAA','FHIR','HL7','ICD-10','NLP'],
-   metrics:[{n:'94%',l:'Diagnostic Accuracy'},{n:'<2s',l:'Report Processing'},{n:'HIPAA',l:'Compliant'}],
+   metrics:[{n:'94%',l:'Diagnostic Accuracy'},{n:'<2s',l:'Report Processing'},{n:'4',l:'Agent Pipeline'}],
    deploy:'Deploy in 30 min · Requires HIPAA BAA'},
   {id:'a06',icon:'💊',bg:'rgba(0,200,255,0.1)',cat:'Healthcare',status:'live',
    name:'Drug Interaction Agent',role:'Pharmacovigilance',
@@ -936,7 +881,7 @@ const AGENTS = [
    caps:['Legislation and regulation parsing','Stakeholder impact mapping','Compliance requirement extraction','Executive briefing note generation'],
    ints:['Congress.gov','Federal Register','GovInfo','SharePoint','Confluence'],
    tags:['FedRAMP','Policy','Legislative','FOUO'],
-   metrics:[{n:'200+',l:'Pages Per Hour'},{n:'98%',l:'Key Term Extraction'},{n:'FedRAMP',l:'Authorized'}],
+   metrics:[{n:'200+',l:'Pages Per Hour'},{n:'98%',l:'Key Term Extraction'},{n:'4',l:'Agent Pipeline'}],
    deploy:'Deploy in 30 min · FedRAMP authorization included'},
   {id:'a28',icon:'🔎',bg:'rgba(255,184,77,0.1)',cat:'Government',status:'live',
    name:'Fraud Detection Agent',role:'Financial Integrity',
@@ -1890,7 +1835,7 @@ function dlPdf() {
   var w = window.open('','_blank'); if (!w) { showToast('Popup blocked'); return; }
   var css = 'body{font-family:Georgia,serif;max-width:800px;margin:40px auto;color:#111;line-height:1.8;font-size:12pt}h1{font-size:20pt;border-bottom:2px solid #00C8FF;padding-bottom:6pt}h2{font-size:16pt;margin-top:20pt}h3{font-size:10pt;text-transform:uppercase;color:#0099CC;letter-spacing:1pt}blockquote{border-left:3pt solid #00C8FF;padding:6pt 10pt;background:#f0f8ff}@media print{body{margin:0}}';
   w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>' + css + '<\/st'+'yle><\/he'+'ad><body>'
-    + '<div style="border-bottom:2pt solid #0F2645;padding-bottom:10pt;margin-bottom:14pt"><p style="font-size:18pt;font-weight:700;color:#0F2645;margin:0">NexGen AI</p><p style="font-size:9pt;color:#888;margin:3pt 0">Powered by NexGen AI · Corverxis Technologies</p></div>'
+    + '<div style="border-bottom:2pt solid #001A30;padding-bottom:10pt;margin-bottom:14pt"><p style="font-size:18pt;font-weight:700;color:#001A30;margin:0">NexGen AI</p><p style="font-size:9pt;color:#888;margin:3pt 0">Powered by NexGen AI · Corverxis Technologies</p></div>'
     + '<p style="background:#f0f8ff;border-left:3pt solid #0099CC;padding:6pt 10pt;font-style:italic"><strong>Task:</strong> ' + esc(_query) + '</p>'
     + mdRender(t) + '<\/bo'+'dy><\/ht'+'ml>');
   w.document.close(); w.focus();
@@ -1934,7 +1879,7 @@ function showHistory() {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'historyModal';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,38,69,.95);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(16px);padding:20px';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,26,48,.95);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(16px);padding:20px';
     modal.onclick = function(e){ if(e.target===modal) closeHistoryModal(); };
     document.body.appendChild(modal);
   }
@@ -2409,7 +2354,7 @@ function wzBuildAuthStep() {
     s.fields.forEach(function(f) {
       formHTML += '<div style="margin-bottom:12px">'
         + '<div style="font-family:var(--fm);font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">' + f.label + '</div>'
-        + '<input id="' + f.id + '" type="' + (f.type || 'text') + '" placeholder="' + f.placeholder + '" style="width:100%;background:#162E52;border:1px solid rgba(0,200,255,.12);border-radius:7px;padding:9px 12px;font-family:var(--fm);font-size:11.5px;color:var(--fg);outline:none;box-sizing:border-box"/>'
+        + '<input id="' + f.id + '" type="' + (f.type || 'text') + '" placeholder="' + f.placeholder + '" style="width:100%;background:#032B4A;border:1px solid rgba(0,200,255,.12);border-radius:7px;padding:9px 12px;font-family:var(--fm);font-size:11.5px;color:var(--fg);outline:none;box-sizing:border-box"/>'
         + '</div>';
     });
     formHTML += '<div style="font-family:var(--fm);font-size:8.5px;color:var(--muted);margin-top:6px">🔒 Credentials are encrypted and never stored in plain text</div></div>';
@@ -2610,7 +2555,7 @@ function buildMessages(userText) {
     var t = $('naToast');
     if(!t){
       t = document.createElement('div'); t.id = 'naToast';
-      t.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#162E52;border:1px solid rgba(0,200,255,.3);border-radius:8px;padding:10px 16px;font-family:monospace;font-size:12px;color:#00C8FF;z-index:999999;opacity:0;transition:opacity .25s;pointer-events:none;max-width:360px';
+      t.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#032B4A;border:1px solid rgba(0,200,255,.3);border-radius:8px;padding:10px 16px;font-family:monospace;font-size:12px;color:#00C8FF;z-index:999999;opacity:0;transition:opacity .25s;pointer-events:none;max-width:360px';
       document.body.appendChild(t);
     }
     t.textContent = msg; t.style.opacity = '1';
@@ -2932,12 +2877,12 @@ function buildMessages(userText) {
 
 
 <!-- ── NEXAGENT AUTH WALL ──────────────────────────────── -->
-<div id="naAuthWall" style="display:none;position:fixed;inset:0;background:rgba(15,38,69,.97);z-index:99999;align-items:flex-start;justify-content:center;backdrop-filter:blur(20px);padding:24px 20px;overflow-y:auto">
+<div id="naAuthWall" style="display:none;position:fixed;inset:0;background:rgba(0,26,48,.97);z-index:99999;align-items:flex-start;justify-content:center;backdrop-filter:blur(20px);padding:24px 20px;overflow-y:auto">
   <div style="max-width:900px;width:100%;margin:auto">
 
     <!-- ── TOP: Logo shifted up, flush to top ── -->
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
-      <svg width="48" height="48" viewBox="0 0 28 28" fill="none"><polygon points="14,2 24,7.5 24,20.5 14,26 4,20.5 4,7.5" stroke="#00C8FF" stroke-width="1.5" fill="none"/><polygon points="14,7 20,10.5 20,17.5 14,21 8,17.5 8,10.5" stroke="#00C8FF" stroke-width="1" fill="none" opacity=".6"/><circle cx="14" cy="14" r="2.5" fill="#00C8FF"/><line x1="14" y1="2" x2="14" y2="7" stroke="#00C8FF" stroke-width="1" opacity=".5"/><line x1="24" y1="7.5" x2="20" y2="10.5" stroke="#00C8FF" stroke-width="1" opacity=".5"/><line x1="24" y1="20.5" x2="20" y2="17.5" stroke="#00C8FF" stroke-width="1" opacity=".5"/><line x1="14" y1="26" x2="14" y2="21" stroke="#00C8FF" stroke-width="1" opacity=".5"/><line x1="4" y1="20.5" x2="8" y2="17.5" stroke="#00C8FF" stroke-width="1" opacity=".5"/><line x1="4" y1="7.5" x2="8" y2="10.5" stroke="#00C8FF" stroke-width="1" opacity=".5"/></svg>
+      <svg width="56" height="56" aria-hidden="true"><use href="#nxMark"/></svg>
       <div>
         <div style="font-family:monospace;font-size:9px;color:#00C8FF;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px">Corverxis Technologies</div>
         <div style="font-size:26px;font-weight:800;letter-spacing:-.8px;line-height:1.15"><span style="color:#ffffff">Your AI Workforce,</span> <span style="color:#00C8FF">Live Right Now</span></div>
@@ -2975,8 +2920,8 @@ function buildMessages(userText) {
           <div style="display:flex;align-items:flex-start;gap:12px;padding:14px;background:rgba(0,200,255,.06);border:1px solid rgba(0,200,255,.12);border-radius:10px">
             <div style="font-size:22px;flex-shrink:0;margin-top:1px">&#x1F517;</div>
             <div>
-              <div style="font-size:13px;font-weight:700;color:#EEF4F8;margin-bottom:4px">200+ Native Integrations</div>
-              <div style="font-size:12px;color:#9BC0D8;line-height:1.65">Salesforce, Slack, Jira, SAP, AWS and 195+ more — one-click connections to your entire stack.</div>
+              <div style="font-size:13px;font-weight:700;color:#EEF4F8;margin-bottom:4px">Integration Prompt Library</div>
+              <div style="font-size:12px;color:#9BC0D8;line-height:1.65">Ready-made prompts for the tools your team uses — paste your own data and the agents do the rest.</div>
             </div>
           </div>
 
@@ -2984,7 +2929,7 @@ function buildMessages(userText) {
             <div style="font-size:22px;flex-shrink:0;margin-top:1px">&#x1F512;</div>
             <div>
               <div style="font-size:13px;font-weight:700;color:#EEF4F8;margin-bottom:4px">Enterprise-Grade Security</div>
-              <div style="font-size:12px;color:#9BC0D8;line-height:1.65">SOC 2 compliant, HIPAA ready, GDPR aligned. Your data stays yours.</div>
+              <div style="font-size:12px;color:#9BC0D8;line-height:1.65">Encrypted connections, hashed passwords, optional two-factor sign-in. Your account data is kept private.</div>
             </div>
           </div>
 
@@ -2999,17 +2944,17 @@ function buildMessages(userText) {
       </div>
 
       <!-- RIGHT: Form card -->
-      <div style="background:#162E52;border:1px solid rgba(0,200,255,.22);border-radius:14px;padding:26px;width:100%;max-width:390px;flex-shrink:0">
+      <div style="background:#032B4A;border:1px solid rgba(0,200,255,.22);border-radius:14px;padding:26px;width:100%;max-width:390px;flex-shrink:0">
         <!-- Brand in card -->
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
-          <div style="width:34px;height:34px;border-radius:8px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.2);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 28 28" fill="none"><polygon points="14,2 24,7.5 24,20.5 14,26 4,20.5 4,7.5" stroke="#00C8FF" stroke-width="1.5" fill="none"/><polygon points="14,7 20,10.5 20,17.5 14,21 8,17.5 8,10.5" stroke="#00C8FF" stroke-width="1" fill="none" opacity=".6"/><circle cx="14" cy="14" r="2.5" fill="#00C8FF"/></svg></div>
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.2);display:flex;align-items:center;justify-content:center"><svg width="28" height="28" aria-hidden="true"><use href="#nxMark"/></svg></div>
           <div>
             <div style="font-size:14px;font-weight:700;color:#EEF4F8">NexGen <span style="color:#00C8FF">AI</span></div>
             <div style="font-family:monospace;font-size:7.5px;color:#5A84A8;letter-spacing:1px">CORVERXIS TECHNOLOGIES</div>
           </div>
         </div>
         <!-- Tabs -->
-        <div id="naTabs" style="display:flex;background:#0F2645;border-radius:8px;padding:3px;margin-bottom:16px;border:1px solid rgba(0,200,255,.1)">
+        <div id="naTabs" style="display:flex;background:#001A30;border-radius:8px;padding:3px;margin-bottom:16px;border:1px solid rgba(0,200,255,.1)">
           <button id="naTabIn" class="na-auth-tab" onclick="naAuthTab('in')">SIGN IN</button>
           <button id="naTabUp" class="na-auth-tab active" onclick="naAuthTab('up')">CREATE ACCOUNT</button>
         </div>
@@ -3021,30 +2966,30 @@ function buildMessages(userText) {
         <!-- Sign In -->
         <div id="naFormIn" style="display:none">
           <div style="font-family:monospace;font-size:8px;color:#5A84A8;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">Email</div>
-          <input id="naEmail" type="email" placeholder="you@company.com" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:10px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
+          <input id="naEmail" type="email" placeholder="you@company.com" style="width:100%;background:#033257;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:10px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
           <div style="font-family:monospace;font-size:8px;color:#5A84A8;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">Password</div>
-          <input id="naPass" type="password" placeholder="Your password" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:14px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
+          <input id="naPass" type="password" placeholder="Your password" style="width:100%;background:#033257;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:14px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
           <div id="naResend" style="display:none;text-align:center;margin-bottom:10px;font-family:monospace;font-size:9px"><span onclick="naResendVerification()" style="color:#00C8FF;cursor:pointer;text-decoration:underline">Resend verification email</span></div>
-          <button id="naBtnIn" onclick="naSignIn()" style="width:100%;padding:11px;background:#00C8FF;color:#0F2645;border:none;border-radius:8px;font-family:monospace;font-size:10.5px;font-weight:700;cursor:pointer;margin-bottom:10px;transition:opacity .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">Sign In &#x2192;</button>
+          <button id="naBtnIn" onclick="naSignIn()" style="width:100%;padding:11px;background:#00C8FF;color:#001A30;border:none;border-radius:8px;font-family:monospace;font-size:10.5px;font-weight:700;cursor:pointer;margin-bottom:10px;transition:opacity .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">Sign In &#x2192;</button>
           <div id="naForgot" style="text-align:center;font-family:monospace;font-size:9px;color:#5A84A8"><span onclick="naForgotPassword()" style="color:#00C8FF;cursor:pointer;text-decoration:underline;text-underline-offset:3px">Forgot password?</span> &nbsp;&middot;&nbsp; <span onclick="naAuthTab('up')" style="color:#00C8FF;cursor:pointer">Create account</span></div>
         </div>
         <!-- Create Account -->
         <div id="naFormUp">
           <div style="font-family:monospace;font-size:8px;color:#5A84A8;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">Full Name</div>
-          <input id="naName" type="text" placeholder="Alex Morgan" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:10px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
+          <input id="naName" type="text" placeholder="Alex Morgan" style="width:100%;background:#033257;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:10px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
           <div style="font-family:monospace;font-size:8px;color:#5A84A8;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">Email</div>
-          <input id="naEmailUp" type="email" placeholder="you@company.com" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:10px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
+          <input id="naEmailUp" type="email" placeholder="you@company.com" style="width:100%;background:#033257;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:10px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
           <div style="font-family:monospace;font-size:8px;color:#5A84A8;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">Password</div>
-          <input id="naPassUp" type="password" placeholder="Min. 10 characters" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:14px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
-          <button id="naBtnUp" onclick="naSignUp()" style="width:100%;padding:11px;background:#00C8FF;color:#0F2645;border:none;border-radius:8px;font-family:monospace;font-size:10.5px;font-weight:700;cursor:pointer;margin-bottom:10px;transition:opacity .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">Create Account &#x2192;</button>
+          <input id="naPassUp" type="password" placeholder="Min. 10 characters" style="width:100%;background:#033257;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:14px;box-sizing:border-box;transition:border-color .15s" onfocus="this.style.borderColor='rgba(0,200,255,.45)'" onblur="this.style.borderColor='rgba(0,200,255,.2)'"/>
+          <button id="naBtnUp" onclick="naSignUp()" style="width:100%;padding:11px;background:#00C8FF;color:#001A30;border:none;border-radius:8px;font-family:monospace;font-size:10.5px;font-weight:700;cursor:pointer;margin-bottom:10px;transition:opacity .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">Create Account &#x2192;</button>
           <div style="text-align:center;font-family:monospace;font-size:9px;color:#5A84A8">A paid plan is required to run agents</div>
           <div style="margin-top:8px;text-align:center;font-family:monospace;font-size:8.5px;color:#5A84A8">Already have an account? <span onclick="naAuthTab('in')" style="color:#00C8FF;cursor:pointer">Sign in</span></div>
         </div>
         <!-- Password Reset -->
         <div id="naFormReset" style="display:none">
           <div style="font-family:monospace;font-size:9px;color:#9BC0D8;margin-bottom:14px;line-height:1.7">Enter your new password below.</div>
-          <input id="naNewPass" type="password" placeholder="New password (min. 10 characters)" style="width:100%;background:#1B3560;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-family:monospace;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:14px;box-sizing:border-box"/>
-          <button onclick="naUpdatePassword()" style="width:100%;padding:11px;background:#00C8FF;color:#0F2645;border:none;border-radius:8px;font-family:monospace;font-size:10.5px;font-weight:700;cursor:pointer;margin-bottom:10px">Set New Password &#x2192;</button>
+          <input id="naNewPass" type="password" placeholder="New password (min. 10 characters)" style="width:100%;background:#033257;border:1px solid rgba(0,200,255,.2);border-radius:7px;padding:10px 13px;font-size:12px;color:#EEF4F8;outline:none;margin-bottom:14px;box-sizing:border-box"/>
+          <button onclick="naUpdatePassword()" style="width:100%;padding:11px;background:#00C8FF;color:#001A30;border:none;border-radius:8px;font-family:monospace;font-size:10.5px;font-weight:700;cursor:pointer;margin-bottom:10px">Set New Password &#x2192;</button>
           <div style="text-align:center"><span onclick="naAuthTab('in')" style="font-family:monospace;font-size:9px;color:#5A84A8;cursor:pointer">&larr; Back to Sign In</span></div>
         </div>
       </div>
@@ -3054,25 +2999,25 @@ function buildMessages(userText) {
 
 <style>
 .na-auth-tab{flex:1;padding:8px;border:none;border-radius:6px;background:transparent;color:#3D5A73;font-family:monospace;font-size:9.5px;cursor:pointer;transition:all .15s}
-.na-auth-tab.active{background:#00C8FF;color:#0F2645;font-weight:700}
+.na-auth-tab.active{background:#00C8FF;color:#001A30;font-weight:700}
 </style>
 
 <!-- ══════════════════════════════════════════════════════════════ -->
 <!-- NexGen MFA Challenge Wall                                      -->
 <!-- ══════════════════════════════════════════════════════════════ -->
-<div id="nxMFAWall" style="display:none;position:fixed;inset:0;background:rgba(15,38,69,.97);z-index:99999;align-items:center;justify-content:center;backdrop-filter:blur(18px);padding:20px">
-  <div style="background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:14px;padding:36px;width:100%;max-width:400px;text-align:center">
+<div id="nxMFAWall" style="display:none;position:fixed;inset:0;background:rgba(0,26,48,.97);z-index:99999;align-items:center;justify-content:center;backdrop-filter:blur(18px);padding:20px">
+  <div style="background:#032B4A;border:1px solid rgba(0,200,255,.2);border-radius:14px;padding:36px;width:100%;max-width:400px;text-align:center">
     <svg width="44" height="44" viewBox="0 0 28 28" fill="none" style="margin-bottom:16px"><polygon points="14,2 24,7.5 24,20.5 14,26 4,20.5 4,7.5" stroke="#00C8FF" stroke-width="1.5" fill="none"/><polygon points="14,7 20,10.5 20,17.5 14,21 8,17.5 8,10.5" stroke="#00C8FF" stroke-width="1" fill="none" opacity=".6"/><circle cx="14" cy="14" r="2.5" fill="#00C8FF"/></svg>
     <div style="font-family:monospace;font-size:9px;color:#00C8FF;letter-spacing:3px;margin-bottom:10px">TWO-FACTOR AUTHENTICATION</div>
     <div style="font-size:19px;font-weight:700;color:#E8F2FB;margin-bottom:8px;letter-spacing:-.4px">Enter your authentication code</div>
     <div style="font-size:12.5px;color:#8BAFC8;line-height:1.8;margin-bottom:24px">Open your authenticator app (Google Authenticator, Authy, etc.) and enter the 6-digit code for NexGen AI. Lost your phone? Enter one of your recovery codes instead.</div>
     <div id="nxMFAErr" style="display:none;background:rgba(255,77,77,.08);border:1px solid rgba(255,77,77,.2);border-radius:7px;padding:9px 13px;font-family:monospace;font-size:10px;color:#FF6B6B;margin-bottom:14px;text-align:left"></div>
     <input id="nxMFACode" type="text" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="11" placeholder="000000"
-      style="width:100%;background:#0F2645;border:1px solid rgba(0,200,255,.2);border-radius:9px;padding:14px;font-family:monospace;font-size:22px;letter-spacing:6px;text-align:center;color:#00C8FF;outline:none;box-sizing:border-box;margin-bottom:16px"
+      style="width:100%;background:#001A30;border:1px solid rgba(0,200,255,.2);border-radius:9px;padding:14px;font-family:monospace;font-size:22px;letter-spacing:6px;text-align:center;color:#00C8FF;outline:none;box-sizing:border-box;margin-bottom:16px"
       onkeydown="if(event.key==='Enter')nxMFAVerify()"
       oninput="this.value=this.value.replace(/[^0-9a-fA-F-]/g,'').slice(0,11)"/>
     <button id="nxMFABtn" onclick="nxMFAVerify()"
-      style="width:100%;padding:13px;background:#00C8FF;color:#0F2645;border:none;border-radius:8px;font-family:monospace;font-size:11px;font-weight:700;cursor:pointer;margin-bottom:12px;letter-spacing:.5px;transition:opacity .15s"
+      style="width:100%;padding:13px;background:#00C8FF;color:#001A30;border:none;border-radius:8px;font-family:monospace;font-size:11px;font-weight:700;cursor:pointer;margin-bottom:12px;letter-spacing:.5px;transition:opacity .15s"
       onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">Verify Code &#x2192;</button>
     <div style="font-family:monospace;font-size:9px;color:#3D5A73">Having trouble? Contact <a href="mailto:support@corverxis.com" style="color:#00C8FF;text-decoration:none">support@corverxis.com</a></div>
   </div>
@@ -3081,8 +3026,8 @@ function buildMessages(userText) {
 <!-- ══════════════════════════════════════════════════════════════ -->
 <!-- NexGen MFA Settings Panel (inject into account/settings area)  -->
 <!-- ══════════════════════════════════════════════════════════════ -->
-<div id="nxMFASettings" style="display:none;position:fixed;inset:0;background:rgba(15,38,69,.95);z-index:99997;align-items:center;justify-content:center;backdrop-filter:blur(14px);padding:20px">
-  <div style="background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:14px;padding:36px;width:100%;max-width:480px">
+<div id="nxMFASettings" style="display:none;position:fixed;inset:0;background:rgba(0,26,48,.95);z-index:99997;align-items:center;justify-content:center;backdrop-filter:blur(14px);padding:20px">
+  <div style="background:#032B4A;border:1px solid rgba(0,200,255,.2);border-radius:14px;padding:36px;width:100%;max-width:480px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px">
       <div>
         <div style="font-family:monospace;font-size:9px;color:#00C8FF;letter-spacing:2px;margin-bottom:6px">SECURITY SETTINGS</div>
@@ -3092,7 +3037,7 @@ function buildMessages(userText) {
         style="background:none;border:none;color:#4A6C84;font-size:22px;cursor:pointer;padding:4px"
         onmouseover="this.style.color='#E8F2FB'" onmouseout="this.style.color='#4A6C84'">&#x2715;</button>
     </div>
-    <div style="background:#0F2645;border:1px solid rgba(0,200,255,.1);border-radius:10px;padding:18px;margin-bottom:20px">
+    <div style="background:#001A30;border:1px solid rgba(0,200,255,.1);border-radius:10px;padding:18px;margin-bottom:20px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
         <div style="font-size:13px;font-weight:600;color:#E8F2FB">Authenticator App (TOTP)</div>
         <span id="nxMFAStatus" style="font-family:monospace;font-size:10px;color:#8BAFC8">Checking&#x2026;</span>
@@ -3100,50 +3045,50 @@ function buildMessages(userText) {
       <div style="font-size:12px;color:#8BAFC8;line-height:1.7;margin-bottom:14px">Use Google Authenticator, Authy, or any TOTP app to generate secure login codes. Once enabled, you will be asked for a code every time you sign in.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button id="nxMFAEnrollBtn" onclick="nxMFAStartEnroll()"
-          style="padding:8px 18px;background:#00C8FF;color:#0F2645;border:none;border-radius:7px;font-family:monospace;font-size:10px;font-weight:700;cursor:pointer;transition:opacity .15s"
+          style="padding:8px 18px;background:#00C8FF;color:#001A30;border:none;border-radius:7px;font-family:monospace;font-size:10px;font-weight:700;cursor:pointer;transition:opacity .15s"
           onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">Enable MFA</button>
         <button id="nxMFADisableBtn" onclick="nxMFADisable()" style="display:none;padding:8px 18px;background:transparent;border:1px solid rgba(255,77,77,.3);color:#FF6B6B;border-radius:7px;font-family:monospace;font-size:10px;cursor:pointer">Disable MFA</button>
       </div>
     </div>
     <div id="nxMFASettingsErr" style="display:none;background:rgba(255,77,77,.08);border:1px solid rgba(255,77,77,.2);border-radius:7px;padding:9px 13px;font-family:monospace;font-size:10px;color:#FF6B6B;margin-bottom:14px"></div>
     <!-- Enroll panel (shown after clicking Enable) -->
-    <div id="nxMFAEnrollPanel" style="display:none;background:#0F2645;border:1px solid rgba(0,200,255,.12);border-radius:10px;padding:20px">
+    <div id="nxMFAEnrollPanel" style="display:none;background:#001A30;border:1px solid rgba(0,200,255,.12);border-radius:10px;padding:20px">
       <div style="font-size:12px;font-weight:600;color:#E8F2FB;margin-bottom:12px">Step 1 — Scan this QR code with your authenticator app</div>
       <div style="text-align:center;margin-bottom:14px">
         <img id="nxMFAQR" src="" alt="QR Code" style="width:160px;height:160px;border-radius:8px;background:#fff;padding:8px"/>
       </div>
       <div style="font-size:11px;color:#8BAFC8;margin-bottom:6px">Or enter this secret key manually:</div>
-      <div id="nxMFASecret" style="font-family:monospace;font-size:11px;color:#00C8FF;background:#162E52;border:1px solid rgba(0,200,255,.15);border-radius:6px;padding:8px 12px;word-break:break-all;margin-bottom:16px;letter-spacing:2px"></div>
+      <div id="nxMFASecret" style="font-family:monospace;font-size:11px;color:#00C8FF;background:#032B4A;border:1px solid rgba(0,200,255,.15);border-radius:6px;padding:8px 12px;word-break:break-all;margin-bottom:16px;letter-spacing:2px"></div>
       <div style="font-size:12px;font-weight:600;color:#E8F2FB;margin-bottom:8px">Step 2 — Enter the 6-digit code to confirm</div>
       <input id="nxMFAEnrollCode" type="text" inputmode="numeric" maxlength="6" placeholder="000000"
-        style="width:100%;background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:11px;font-family:monospace;font-size:22px;letter-spacing:8px;text-align:center;color:#00C8FF;outline:none;box-sizing:border-box;margin-bottom:12px"
+        style="width:100%;background:#032B4A;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:11px;font-family:monospace;font-size:22px;letter-spacing:8px;text-align:center;color:#00C8FF;outline:none;box-sizing:border-box;margin-bottom:12px"
         oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"/>
       <button id="nxMFAConfirmBtn" onclick="nxMFAConfirmEnroll()"
-        style="width:100%;padding:12px;background:#00C8FF;color:#0F2645;border:none;border-radius:8px;font-family:monospace;font-size:10.5px;font-weight:700;cursor:pointer;transition:opacity .15s"
+        style="width:100%;padding:12px;background:#00C8FF;color:#001A30;border:none;border-radius:8px;font-family:monospace;font-size:10.5px;font-weight:700;cursor:pointer;transition:opacity .15s"
         onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">Confirm &amp; Enable &#x2713;</button>
     </div>
     <!-- Recovery codes (shown once, right after enabling) -->
-    <div id="nxMFARecovery" style="display:none;background:#0F2645;border:1px solid rgba(0,200,136,.35);border-radius:10px;padding:18px;margin-bottom:16px">
+    <div id="nxMFARecovery" style="display:none;background:#001A30;border:1px solid rgba(0,200,136,.35);border-radius:10px;padding:18px;margin-bottom:16px">
       <div style="font-size:12px;font-weight:600;color:#00C88C;margin-bottom:6px">&#x2713; Two-factor authentication is on</div>
       <div style="font-size:11.5px;color:#8BAFC8;line-height:1.7;margin-bottom:10px">Save these recovery codes somewhere safe. Each one works once if you lose your authenticator. <strong style="color:#FFB830">They won&rsquo;t be shown again.</strong></div>
-      <pre id="nxMFACodes" style="font-family:monospace;font-size:13px;color:#00C8FF;background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:12px;margin:0 0 10px;user-select:all;line-height:1.9"></pre>
+      <pre id="nxMFACodes" style="font-family:monospace;font-size:13px;color:#00C8FF;background:#032B4A;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:12px;margin:0 0 10px;user-select:all;line-height:1.9"></pre>
       <div style="display:flex;gap:8px"><button onclick="nxMFACopyCodes()" style="padding:8px 14px;background:transparent;border:1px solid rgba(0,200,255,.3);color:#00C8FF;border-radius:7px;font-family:monospace;font-size:10px;cursor:pointer">Copy codes</button>
-      <button onclick="nxMFADoneCodes()" style="padding:8px 14px;background:#00C8FF;color:#0F2645;border:none;border-radius:7px;font-family:monospace;font-size:10px;font-weight:700;cursor:pointer">I&rsquo;ve saved them</button></div>
+      <button onclick="nxMFADoneCodes()" style="padding:8px 14px;background:#00C8FF;color:#001A30;border:none;border-radius:7px;font-family:monospace;font-size:10px;font-weight:700;cursor:pointer">I&rsquo;ve saved them</button></div>
     </div>
     <!-- Turn off MFA -->
-    <div id="nxMFADisablePanel" style="display:none;background:#0F2645;border:1px solid rgba(255,107,107,.25);border-radius:10px;padding:18px;margin-bottom:16px">
+    <div id="nxMFADisablePanel" style="display:none;background:#001A30;border:1px solid rgba(255,107,107,.25);border-radius:10px;padding:18px;margin-bottom:16px">
       <div style="font-size:12px;color:#8BAFC8;line-height:1.7;margin-bottom:10px">Confirm your password and a current code (or a recovery code) to turn off two-factor authentication.</div>
-      <input id="nxMFADisPass" type="password" autocomplete="current-password" placeholder="Your password" style="width:100%;background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#E8F2FB;outline:none;box-sizing:border-box;margin-bottom:8px"/>
-      <input id="nxMFADisCode" type="text" autocomplete="one-time-code" placeholder="6-digit code or recovery code" style="width:100%;background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#E8F2FB;outline:none;box-sizing:border-box;margin-bottom:10px"/>
+      <input id="nxMFADisPass" type="password" autocomplete="current-password" placeholder="Your password" style="width:100%;background:#032B4A;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#E8F2FB;outline:none;box-sizing:border-box;margin-bottom:8px"/>
+      <input id="nxMFADisCode" type="text" autocomplete="one-time-code" placeholder="6-digit code or recovery code" style="width:100%;background:#032B4A;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#E8F2FB;outline:none;box-sizing:border-box;margin-bottom:10px"/>
       <button onclick="nxMFADisableConfirm()" style="padding:9px 16px;background:transparent;border:1px solid #FF6B6B;color:#FF6B6B;border-radius:7px;font-family:monospace;font-size:10px;font-weight:700;cursor:pointer">Turn off MFA</button>
     </div>
     <!-- Password & sessions -->
-    <div style="background:#0F2645;border:1px solid rgba(0,200,255,.1);border-radius:10px;padding:18px;margin-top:16px">
+    <div style="background:#001A30;border:1px solid rgba(0,200,255,.1);border-radius:10px;padding:18px;margin-top:16px">
       <div style="font-size:13px;font-weight:600;color:#E8F2FB;margin-bottom:10px">Password &amp; devices</div>
-      <input id="nxPwCur" type="password" autocomplete="current-password" placeholder="Current password" style="width:100%;background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#E8F2FB;outline:none;box-sizing:border-box;margin-bottom:8px"/>
-      <input id="nxPwNew" type="password" autocomplete="new-password" placeholder="New password (min. 10 characters)" style="width:100%;background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#E8F2FB;outline:none;box-sizing:border-box;margin-bottom:10px"/>
+      <input id="nxPwCur" type="password" autocomplete="current-password" placeholder="Current password" style="width:100%;background:#032B4A;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#E8F2FB;outline:none;box-sizing:border-box;margin-bottom:8px"/>
+      <input id="nxPwNew" type="password" autocomplete="new-password" placeholder="New password (min. 10 characters)" style="width:100%;background:#032B4A;border:1px solid rgba(0,200,255,.2);border-radius:8px;padding:10px;font-family:monospace;font-size:12px;color:#E8F2FB;outline:none;box-sizing:border-box;margin-bottom:10px"/>
       <div id="nxPwMsg" style="display:none;font-family:monospace;font-size:10px;margin-bottom:10px;line-height:1.6"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="nxChangePassword()" style="padding:9px 16px;background:#00C8FF;color:#0F2645;border:none;border-radius:7px;font-family:monospace;font-size:10px;font-weight:700;cursor:pointer">Change password</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="nxChangePassword()" style="padding:9px 16px;background:#00C8FF;color:#001A30;border:none;border-radius:7px;font-family:monospace;font-size:10px;font-weight:700;cursor:pointer">Change password</button>
       <button onclick="nxLogoutAll()" style="padding:9px 16px;background:transparent;border:1px solid rgba(0,200,255,.3);color:#00C8FF;border-radius:7px;font-family:monospace;font-size:10px;cursor:pointer">Sign out of all devices</button></div>
     </div>
     <!-- Recovery note -->
@@ -3157,8 +3102,8 @@ function buildMessages(userText) {
 
 
 <!-- ── CONNECTION WIZARD MODAL ────────────────── -->
-<div id="connectWizard" style="display:none;position:fixed;inset:0;background:rgba(15,38,69,.95);z-index:9000;align-items:center;justify-content:center;backdrop-filter:blur(16px);padding:20px;overflow-y:auto">
-  <div style="background:#162E52;border:1px solid rgba(0,200,255,.2);border-radius:16px;max-width:680px;width:100%;max-height:90vh;overflow-y:auto">
+<div id="connectWizard" style="display:none;position:fixed;inset:0;background:rgba(0,26,48,.95);z-index:9000;align-items:center;justify-content:center;backdrop-filter:blur(16px);padding:20px;overflow-y:auto">
+  <div style="background:#032B4A;border:1px solid rgba(0,200,255,.2);border-radius:16px;max-width:680px;width:100%;max-height:90vh;overflow-y:auto">
     <div style="display:flex;align-items:center;gap:12px;padding:22px 26px;border-bottom:1px solid rgba(0,200,255,.1)">
       <div style="width:40px;height:40px;background:rgba(0,200,255,.1);border:1px solid rgba(0,200,255,.2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px">&#x1F50C;</div>
       <div>
@@ -3218,4 +3163,3 @@ function buildMessages(userText) {
 </body>
 
 </html>
->
