@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>try{if(localStorage.getItem("nx_theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NexGen AI · Admin</title>
@@ -69,6 +70,14 @@
   th{background:#02223d}
   button:not(.link):not(.tab){font-family:Inter,sans-serif}
   :focus-visible{outline:2px solid #00C8FF;outline-offset:2px}
+.nx-theme-btn{width:40px;height:40px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.3);color:#C9DAE7;cursor:pointer;transition:background .15s,color .15s}.nx-theme-btn:hover{background:rgba(0,200,255,.18);color:#fff}
+
+html[data-theme=light]{--bg:#E8F6FC;--panel:#FFFFFF;--panel2:#F2F9FC;--line:#CBE7F3;--fg:#001A30;--dim:#3E5A72;--mute:#56708A;color-scheme:light}
+html[data-theme=light] body{background:#E8F6FC;color:#001A30}
+html[data-theme=light] header{--fg:#fff;color:#fff}
+html[data-theme=light] input,html[data-theme=light] select{background:#fff;color:#001A30;border-color:#A9D9EC}
+html[data-theme=light] th{background:#F2F9FC;color:#00739A}
+html[data-theme=light] .card{background:#fff}
 </style>
 </head>
 <body>
@@ -76,7 +85,7 @@
   <div><div class="brand">NexGen <b>AI</b> · Admin</div><div class="tag">CORVERXIS TECHNOLOGIES</div></div>
   <div class="sp"></div>
   <span id="who" class="em"></span>
-  <a href="/app">← Back to app</a>
+  <button type="button" class="nx-theme-btn" onclick="nxTheme()"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><a href="/app">← Back to app</a>
 </header>
 <main id="root"><div class="empty">Loading…</div></main>
 
@@ -293,6 +302,11 @@
     }).catch(fail);
   }
 })();
+</script>
+<script>
+function nxTheme(){var l=document.documentElement.getAttribute('data-theme')==='light';if(l)document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme','light');try{localStorage.setItem('nx_theme',l?'dark':'light')}catch(e){}nxThemeSync()}
+function nxThemeSync(){var l=document.documentElement.getAttribute('data-theme')==='light';document.querySelectorAll('.nx-theme-btn').forEach(function(b){b.setAttribute('aria-pressed',l);b.setAttribute('aria-label',l?'Switch to dark mode':'Switch to light mode');b.title=b.getAttribute('aria-label');b.querySelector('.sun').style.display=l?'none':'block';b.querySelector('.moon').style.display=l?'block':'none'})}
+document.addEventListener('DOMContentLoaded',nxThemeSync);
 </script>
 </body>
 </html>

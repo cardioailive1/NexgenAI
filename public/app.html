@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{if(localStorage.getItem("nx_theme")==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>NexGen AI — Corverxis Technologies</title>
@@ -339,6 +340,30 @@ textarea#prompt::placeholder{color:#8FB0C9}
 @media(max-width:700px){.agl-modal-two,.int-modal-two{grid-template-columns:1fr}.agl-modal-metrics{grid-template-columns:1fr 1fr 1fr}.nav{height:auto;flex-wrap:wrap;padding:8px 12px}.nav .nav-btn{padding:6px 10px;font-size:12px}#naMFANavBtn,.nav-badge{display:none!important}.nav>div[style*="margin-left:auto"]{margin-left:0!important;flex-wrap:wrap;width:100%}textarea#prompt{min-height:56px}.upload-btn{width:38px;height:38px}.app{height:auto;min-height:60vh}html,body{overflow:auto}.input-bar{position:sticky;bottom:0}}
 @media(max-width:900px){.sidebar{display:none}.nav-badge,#billingBtn{display:none!important}.panel{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.nx-theme-btn{width:40px;height:40px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.3);color:#C9DAE7;cursor:pointer;transition:background .15s,color .15s}.nx-theme-btn:hover{background:rgba(0,200,255,.18);color:#fff}
+
+/* ═════ LIGHT THEME (navy nav / sidebar / input bar stay brand navy) ═════ */
+html[data-theme=light]{--bg:#E8F6FC;--surface:#FFFFFF;--panel:#F2F9FC;--border:#CBE7F3;--border2:#A9D9EC;--fg:#001A30;--dim:#3E5A72;--muted:#56708A;color-scheme:light}
+html[data-theme=light] .nav,html[data-theme=light] .sidebar,html[data-theme=light] .input-bar,html[data-theme=light] .panel,html[data-theme=light] .agl-modal-box,html[data-theme=light] .int-modal-box,html[data-theme=light] .toast,html[data-theme=light] #naAuthWall,html[data-theme=light] .upgrade-wall,html[data-theme=light] #naMFAWall,html[data-theme=light] #naMFASettings{--bg:#00223D;--surface:#032B4A;--panel:#033257;--border:rgba(0,200,255,.12);--border2:rgba(0,200,255,.24);--fg:#FFFFFF;--dim:#A9C2D6;--muted:#8FB0C9;color:#fff;color-scheme:dark}
+html[data-theme=light],html[data-theme=light] body{background:#E8F6FC;color:#001A30}
+html[data-theme=light] .ws-toolbar{background:#fff;border-bottom-color:#CBE7F3}
+html[data-theme=light] .ws-toolbar>span{color:#3E5A72!important}
+html[data-theme=light] .feed{background:#E8F6FC}
+html[data-theme=light] .bubble{background:#fff;border-color:#CBE7F3;color:#1F3A52;box-shadow:0 1px 2px rgba(0,26,48,.06),0 8px 24px rgba(0,26,48,.06)}
+html[data-theme=light] .bubble.user{background:#D9F2FB;border-color:#6FC0DE;color:#001A30}
+html[data-theme=light] .bubble.sys{background:#F2F9FC}
+html[data-theme=light] .welcome>div:nth-child(2){color:#001A30}
+html[data-theme=light] .welcome>div:nth-child(3){color:#3E5A72!important}
+html[data-theme=light] .welcome>div:first-child{background:#fff;border-color:#A9D9EC;box-shadow:0 8px 30px rgba(0,120,160,.15)}
+html[data-theme=light] .chip{background:#fff;border-color:#A9D9EC;color:#00739A}
+html[data-theme=light] .agent-lbl,html[data-theme=light] .out-content h3,html[data-theme=light] .out-content th{color:#00739A}
+html[data-theme=light] .out-panel,html[data-theme=light] .out-header,html[data-theme=light] .out-toolbar{background:#fff}
+html[data-theme=light] .out-content,html[data-theme=light] .out-content p,html[data-theme=light] .out-content li{color:#1F3A52}
+html[data-theme=light] .out-content h1,html[data-theme=light] .out-content h2,html[data-theme=light] .out-content strong{color:#001A30}
+html[data-theme=light] .out-btn{color:#1F3A52;border-color:#A9D9EC}
+html[data-theme=light] .out-btn:hover{background:#E8F6FC}
+html[data-theme=light] .out-btn.primary{color:#001A30}
+html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,.25)}
 </style>
 </head>
 <body>
@@ -361,7 +386,7 @@ textarea#prompt::placeholder{color:#8FB0C9}
     <button id="naMFANavBtn" onclick="document.getElementById('nxMFASettings').style.display='flex';nxMFALoadStatus();" style="display:none;padding:5px 12px;background:transparent;border:1px solid rgba(0,200,255,.2);color:#00C8FF;border-radius:6px;font-family:monospace;font-size:9px;cursor:pointer" title="Security &amp; MFA">&#x1F512; MFA</button>
     <button id="naAdminBtn" class="nav-btn ghost" style="display:none" onclick="location.href='/admin'">Admin</button>
     <button id="naSignInBtn" onclick="showNAAuth('up')" class="nav-btn primary">Get Access</button>
-    <button id="naUserPill" onclick="signOut()" style="display:none;padding:5px 13px;background:transparent;border:1px solid rgba(0,200,255,.2);color:var(--accent,#00C8FF);border-radius:6px;font-family:monospace;font-size:9px;cursor:pointer" title="Click to sign out"></button>
+    <button type="button" class="nx-theme-btn" onclick="nxTheme()"><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button id="naUserPill" onclick="signOut()" style="display:none;padding:5px 13px;background:transparent;border:1px solid rgba(0,200,255,.2);color:var(--accent,#00C8FF);border-radius:6px;font-family:monospace;font-size:9px;cursor:pointer" title="Click to sign out"></button>
   </div>
 </nav>
 
@@ -3160,6 +3185,11 @@ function buildMessages(userText) {
   #authGate > div:last-child  { width:100% !important; border-left:none !important; }
 }
 </style>
+<script>
+function nxTheme(){var l=document.documentElement.getAttribute('data-theme')==='light';if(l)document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme','light');try{localStorage.setItem('nx_theme',l?'dark':'light')}catch(e){}nxThemeSync()}
+function nxThemeSync(){var l=document.documentElement.getAttribute('data-theme')==='light';document.querySelectorAll('.nx-theme-btn').forEach(function(b){b.setAttribute('aria-pressed',l);b.setAttribute('aria-label',l?'Switch to dark mode':'Switch to light mode');b.title=b.getAttribute('aria-label');b.querySelector('.sun').style.display=l?'none':'block';b.querySelector('.moon').style.display=l?'block':'none'})}
+document.addEventListener('DOMContentLoaded',nxThemeSync);
+</script>
 </body>
 
 </html>
