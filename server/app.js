@@ -98,6 +98,22 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
   const requireUser = makeRequireUser({ store, log });
   app.use('/api', csrfGuard(cfg));
   app.use('/api/auth', express.json({ limit: '20kb' }), createAuthRouter({ cfg, store, mailer, log }));
+  // Public: custom agent-build enquiry from the landing page.
+  const scopingLimiter = rateLimit({
+    windowMs: 3600_000, limit: 5, standardHeaders: true, legacyHeaders: false,
+    handler: (_req, res) => res.status(429).json(errBody('rate_limited', 'Too many requests. Please try again later, or email support@corverxis.com.')),
+  });
+  app.post('/api/scoping', scopingLimiter, express.json({ limit: '20kb' }), async (req, res) => {
+    const b = req.body || {};
+    const t = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+    const r = { name: t(b.name, 120), email: t(b.email, 254).toLowerCase(), company: t(b.company, 160), details: t(b.details, 4000) };
+    if (b.website) return res.json({ ok: true });                       // honeypot: bots fill this
+    if (!r.name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.email) || r.details.length < 10) {
+      return res.status(400).json(errBody('invalid', 'Please enter your name, a valid email and a short description (10+ characters).'));
+    }
+    try { await store.addScoping(r); res.json({ ok: true }); }
+    catch (e) { log.error('[scoping] save failed:', e); res.status(503).json(errBody('unavailable', 'We could not save that right now. Please email support@corverxis.com.')); }
+  });
   app.use('/api/admin', express.json({ limit: '20kb' }), requireUser, createAdminGuard(), createAdminRouter({ cfg, store, mailer, log }));
 
   async function entitlement(userId) {

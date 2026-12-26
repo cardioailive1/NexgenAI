@@ -155,6 +155,22 @@ export function createAdminRouter({ cfg, store, mailer, log = console }) {
     } catch (e) { fail(res, e, 'send reset'); }
   });
 
+  router.get('/scoping', async (_req, res) => {
+    try { res.json({ requests: await store.listScoping(200) }); } catch (e) { fail(res, e, 'scoping list'); }
+  });
+  router.post('/scoping/:sid', async (req, res) => {
+    const status = req.body && req.body.status;
+    if (!/^\d{1,12}$/.test(req.params.sid) || !['new', 'contacted', 'closed'].includes(status)) {
+      return res.status(400).json(errBody('bad_request', 'Invalid request.'));
+    }
+    try {
+      if (!(await store.setScopingStatus(req.params.sid, status))) return res.status(404).json(errBody('not_found', 'Not found.'));
+      await store.addAudit({ actorId: req.user.id, action: 'scoping.status', targetId: null, meta: { id: req.params.sid, status } })
+        .catch((e) => log.error('[admin] audit write failed:', e));
+      res.json({ ok: true });
+    } catch (e) { fail(res, e, 'scoping update'); }
+  });
+
   router.get('/audit', async (req, res) => {
     const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
     try { res.json({ entries: await store.listAudit(limit) }); } catch (e) { fail(res, e, 'audit'); }
