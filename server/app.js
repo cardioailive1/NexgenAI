@@ -13,6 +13,7 @@ import { publicUser } from './store.js';
 import { nullMailer } from './mailer.js';
 import { SUPPORT, MSG_UNAVAILABLE, errBody } from './http.js';
 import * as sec from './security.js';
+import { ConnectorError, catalog, cleanConfig, readFrom, writeTo, contextBlock, CONNECTORS } from './connectors.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -34,7 +35,7 @@ const WEB_NOTE =
  * Build the Express app. Dependencies are injected so tests can run without
  * Supabase / Stripe / Anthropic.
  */
-export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl = fetch, log = console }) {
+export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl = fetch, connectorDeps = {}, log = console }) {
   const app = express();
   cfg.webSearchState = cfg.webSearchState || { off: false, ok: false };
   app.set('trust proxy', 1); // Render terminates TLS in front of us
@@ -238,6 +239,85 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
     catch (e) { log.error('[keys] revoke failed:', e); res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE)); }
   });
 
+  // ── Live connectors (customer's own tools) ───────────────
+  const connDeps = { fetchImpl: fetch, ...connectorDeps };
+  const MAX_CONNECTIONS = 10;
+  const openConnection = async (userId, id) => {
+    if (!/^\d{1,12}$/.test(String(id))) return null;
+    const row = await store.getConnection(userId, id);
+    if (!row) return null;
+    return { ...row, config: JSON.parse(sec.decrypt(row.config_enc, cfg.appSecret)) };
+  };
+  const connError = (res, e, where) => {
+    if (e instanceof ConnectorError) return res.status(400).json(errBody('connector_error', e.message));
+    log.error(`[connectors] ${where} failed:`, e);
+    return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
+  };
+  app.get('/api/connectors', requireUser, (_req, res) => res.json({ connectors: catalog() }));
+  app.get('/api/connections', requireUser, async (req, res) => {
+    try { res.json({ connections: await store.listConnections(req.user.id) }); } catch (e) { connError(res, e, 'list'); }
+  });
+  app.post('/api/connections', requireUser, express.json({ limit: '10kb' }), async (req, res) => {
+    try {
+      const kind = String(req.body?.kind || '');
+      const name = String(req.body?.name || '').trim().slice(0, 60) || (CONNECTORS[kind] ? CONNECTORS[kind].label : '');
+      const config = cleanConfig(kind, req.body?.config);
+      if ((await store.listConnections(req.user.id)).length >= MAX_CONNECTIONS) throw new ConnectorError(`You can have up to ${MAX_CONNECTIONS} connections. Remove one first.`);
+      const id = await store.createConnection(req.user.id, kind, name, sec.encrypt(JSON.stringify(config), cfg.appSecret));
+      res.status(201).json({ id, kind, name });
+    } catch (e) { connError(res, e, 'create'); }
+  });
+  app.post('/api/connections/:id/test', requireUser, express.json({ limit: '5kb' }), async (req, res) => {
+    try {
+      const c = await openConnection(req.user.id, req.params.id);
+      if (!c) return res.status(404).json(errBody('not_found', 'Not found.'));
+      if (CONNECTORS[c.kind].write) {
+        await writeTo(c.kind, c.config, 'NexGen AI connection test ✅', connDeps, { query: 'test' });
+        return res.json({ ok: true, preview: 'A test message was sent.' });
+      }
+      const op = String(req.body?.op || Object.keys(CONNECTORS[c.kind].reads)[0]);
+      const data = await readFrom(c.kind, c.config, op, req.body?.params, connDeps);
+      res.json({ ok: true, preview: data.slice(0, 400) });
+    } catch (e) { connError(res, e, 'test'); }
+  });
+  app.delete('/api/connections/:id', requireUser, async (req, res) => {
+    try {
+      if (!/^\d{1,12}$/.test(req.params.id)) return res.status(404).json(errBody('not_found', 'Not found.'));
+      return (await store.deleteConnection(req.user.id, req.params.id)) ? res.json({ ok: true }) : res.status(404).json(errBody('not_found', 'Not found.'));
+    } catch (e) { connError(res, e, 'delete'); }
+  });
+  // Pull the requested data into the last user message (read) — returns an error body or null.
+  async function attachContext(userId, body, messages) {
+    const items = Array.isArray(body.context) ? body.context.slice(0, 3) : [];
+    if (!items.length) return null;
+    let extra = '';
+    for (const it of items) {
+      const c = await openConnection(userId, it && it.connectionId);
+      if (!c || !CONNECTORS[c.kind].read) throw new ConnectorError('One of the selected connections was not found.');
+      const op = String(it.op || '');
+      if (!CONNECTORS[c.kind].reads[op]) throw new ConnectorError('Unknown data selection for ' + c.name + '.');
+      const data = await readFrom(c.kind, c.config, op, it.params, connDeps);
+      extra += contextBlock(c.name, op, data);
+    }
+    const last = messages[messages.length - 1];
+    if (last.role !== 'user') throw new ConnectorError('Invalid request.');
+    if (typeof last.content === 'string') last.content += extra; else last.content.push({ type: 'text', text: extra });
+    return null;
+  }
+  async function deliverResult(userId, body, text, query) {
+    const id = body && body.deliver && body.deliver.connectionId;
+    if (!id) return null;
+    try {
+      const c = await openConnection(userId, id);
+      if (!c || !CONNECTORS[c.kind].write) return { ok: false, name: null, message: 'Delivery connection not found.' };
+      await writeTo(c.kind, c.config, text, connDeps, { query });
+      return { ok: true, name: c.name };
+    } catch (e) {
+      if (!(e instanceof ConnectorError)) log.error('[connectors] delivery failed:', e);
+      return { ok: false, name: null, message: e instanceof ConnectorError ? e.message : 'Delivery failed.' };
+    }
+  }
+
   // ── Run the 4-agent pipeline (streams Anthropic SSE through) ─
   const runLimiter = rateLimit({
     windowMs: 60_000,
@@ -275,6 +355,8 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
 
     const parsed = validateRunBody(req.body);
     if (!parsed.ok) return res.status(400).json(errBody('invalid_request', parsed.error));
+    try { await attachContext(userId, req.body, parsed.messages); }
+    catch (e) { return connError(res, e, 'read'); }
 
     if ((inflight.get(userId) || 0) >= cfg.maxConcurrentRuns) {
       return res.status(429).json(errBody('too_many_concurrent', 'You already have tasks running. Please wait for them to finish.'));
@@ -441,9 +523,15 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
         }
       }
       if (buf.trim()) forward(buf.replace(/\r/g, ''));
+      let delivery = null;
+      if (status === 'ok' && outText.trim() && req.body && req.body.deliver) {
+        const last = [...parsed.messages].reverse().find((m) => m.role === 'user');
+        delivery = await deliverResult(userId, req.body, outText, typeof last?.content === 'string' ? last.content.slice(0, 500) : '');
+        if (!apiMode && delivery) send(`data: ${JSON.stringify({ type: 'delivery', ...delivery })}\n\n`);
+      }
       if (apiMode) {
         if (status === 'error' || !outText.trim()) { status = 'error'; res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE)); }
-        else res.json({ id: runId != null ? String(runId) : null, output: outText, usage: { input_tokens: inTok, output_tokens: outTok }, remaining_runs: Math.max(0, ent.limit - ent.used - 1) });
+        else res.json({ id: runId != null ? String(runId) : null, output: outText, usage: { input_tokens: inTok, output_tokens: outTok }, remaining_runs: Math.max(0, ent.limit - ent.used - 1), ...(delivery ? { delivery } : {}) });
       } else res.end();
     } catch (e) {
       if (ac.signal.aborted) {
@@ -476,7 +564,7 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
   // Public integration endpoint: Authorization: Bearer nxk_… → full result as JSON.
   app.post('/api/v1/run', apiKeyAuth, runLimiter, express.json({ limit: '2mb' }), (req, res) => {
     const b = req.body || {};
-    if (typeof b.prompt === 'string' && !b.messages) req.body = { messages: [{ role: 'user', content: b.prompt }] };
+    if (typeof b.prompt === 'string' && !b.messages) req.body = { ...b, messages: [{ role: 'user', content: b.prompt }] };
     req.apiMode = true;
     return runHandler(req, res);
   });

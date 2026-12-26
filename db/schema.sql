@@ -126,3 +126,16 @@ create table if not exists scoping_requests (
   created_at timestamptz not null default now()
 );
 create index if not exists scoping_created_idx on scoping_requests (created_at);
+
+
+-- Live connectors: a customer's own credentials for third-party tools (encrypted with APP_SECRET).
+create table if not exists connections (
+  id           bigserial primary key,
+  user_id      uuid not null references users(id) on delete cascade,
+  kind         text not null,
+  name         text not null,
+  config_enc   text not null,
+  created_at   timestamptz not null default now(),
+  last_used_at timestamptz
+);
+create index if not exists connections_user_idx on connections (user_id);

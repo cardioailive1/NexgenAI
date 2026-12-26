@@ -209,6 +209,27 @@ export function createStore(pool) {
       };
     },
 
+    // ── Live connectors ──
+    async createConnection(userId, kind, name, configEnc) {
+      const r = await one('insert into connections (user_id, kind, name, config_enc) values ($1,$2,$3,$4) returning id', [userId, kind, name, configEnc]);
+      return String(r.id);
+    },
+    async listConnections(userId) {
+      const { rows } = await pool.query('select id, kind, name, created_at, last_used_at from connections where user_id = $1 order by id desc', [userId]);
+      return rows.map((r) => ({ ...r, id: String(r.id) }));
+    },
+    async getConnection(userId, id) {
+      const { rows } = await pool.query('select id, kind, name, config_enc from connections where id = $1 and user_id = $2', [id, userId]);
+      if (rows[0]) q('update connections set last_used_at = now() where id = $1', [id]).catch(() => {});
+      return rows[0] ? { ...rows[0], id: String(rows[0].id) } : null;
+    },
+    async deleteConnection(userId, id) {
+      const { rows } = await pool.query('select id from connections where id = $1 and user_id = $2', [id, userId]);
+      if (!rows[0]) return false;
+      await q('delete from connections where id = $1', [id]);
+      return true;
+    },
+
     // ── Personal API keys (integrations) ──
     async createApiKey(userId, name, prefix, keyHash) {
       const r = await one('insert into api_keys (user_id, name, prefix, key_hash) values ($1,$2,$3,$4) returning id', [userId, name, prefix, keyHash]);
