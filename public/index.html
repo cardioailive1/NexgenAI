@@ -173,6 +173,12 @@ html[data-theme=light] .custom{background:linear-gradient(135deg,#D9F2FB,#fff);b
 html[data-theme=light] #scopeForm input,html[data-theme=light] #scopeForm textarea{background:#fff;color:#001A30;border-color:#A9D9EC}
 @media(max-width:1000px){.phases{grid-template-columns:1fr 1fr}.custom{grid-template-columns:1fr;padding:24px}}
 @media(max-width:560px){.phases{grid-template-columns:1fr}}
+.deliver{margin:0 0 28px}.deliver>h3{font-family:var(--display);font-size:22px;font-weight:800;margin:0 0 16px;text-align:center}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dcard{padding:20px;border-radius:14px;background:linear-gradient(180deg,rgba(3,43,74,.95),rgba(3,43,74,.7));border:1px solid rgba(0,200,255,.18)}
+.dcard b{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:#00C8FF}.dcard h4{font-size:16px;font-weight:700;margin:6px 0}.dcard p{font-size:13.5px;line-height:1.6;color:var(--muted);margin:0}
+html[data-theme=light] .dcard{background:#fff;border-color:#CBE7F3}
+@media(max-width:1000px){.dgrid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.dgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -306,18 +312,15 @@ Checks, caveats and items to verify.</pre>
     <p class="sub">Need agents built around your own workflow, systems and data? Corverxis Technologies engineers custom agent systems end to end. The price is a fixed price, scoped with you after Discovery &mdash; not billed by the hour.</p></div>
   <ol class="phases">
     <li><b>01</b><h4>Discovery</h4><p>We map the workflow you want automated, the data and systems involved, and what a successful result looks like. You get a written scope and a fixed price.</p></li>
-    <li><b>02</b><h4>Build</h4><p>Agent system architecture and engineering, model orchestration and tool use, and the API and data integrations your stack needs.</p></li>
+    <li><b>02</b><h4>Build</h4><p>Agent system architecture and engineering, LLM orchestration and tool use, and the API and data integrations your stack needs.</p></li>
     <li><b>03</b><h4>Launch</h4><p>Evaluation and regression testing, staging and then production deployment, with observability and monitoring set up.</p></li>
     <li><b>04</b><h4>Support</h4><p>Handoff documentation and a runbook for your team, plus 30 days of post-launch support.</p></li>
   </ol>
+  <div class="deliver"><h3>Everything in a custom build</h3><div class="dgrid"><div class="dcard"><b>01</b><h4>Everything in Discovery</h4><p>Workflow mapping, data and systems review, success criteria, and a written scope with a fixed price before any build starts.</p></div><div class="dcard"><b>02</b><h4>Agent system architecture &amp; engineering</h4><p>Design of the agents, their roles and hand-offs, then the engineering to build them for your workflow.</p></div><div class="dcard"><b>03</b><h4>LLM orchestration &amp; tool use</h4><p>Coordinating the language models and giving agents the tools they need to take actions, not just write text.</p></div><div class="dcard"><b>04</b><h4>API &amp; data integrations</h4><p>Connections to the APIs, databases and documents your agents need to read from or write to.</p></div><div class="dcard"><b>05</b><h4>Evaluation &amp; regression testing</h4><p>Test cases built from your real tasks, run before launch and on every change, so quality does not quietly slip.</p></div><div class="dcard"><b>06</b><h4>Staging &amp; production deployment</h4><p>Release to a staging environment for your sign-off first, then to production.</p></div><div class="dcard"><b>07</b><h4>Observability &amp; monitoring setup</h4><p>Logging, tracing and alerts so you can see what the agents did, what they cost and when something fails.</p></div><div class="dcard"><b>08</b><h4>Handoff documentation &amp; runbook</h4><p>Architecture notes and an operations runbook so your team can run, change and troubleshoot the system.</p></div><div class="dcard"><b>09</b><h4>30-day post-launch support</h4><p>Fixes and guidance for 30 days after go-live while your team gets used to running it.</p></div></div></div>
   <div class="custom">
     <div>
-      <h3>What a custom build includes</h3>
-      <ul class="ticks">
-        <li>Everything in Discovery</li><li>Agent system architecture &amp; engineering</li><li>Model orchestration &amp; tool use</li>
-        <li>API &amp; data integrations</li><li>Evaluation &amp; regression testing</li><li>Staging &amp; production deployment</li>
-        <li>Observability &amp; monitoring setup</li><li>Handoff documentation &amp; runbook</li><li>30-day post-launch support</li>
-      </ul>
+      <h3>What happens next</h3>
+      <ul class="ticks"><li>You send us what you want automated</li><li>We email you to arrange a scoping call</li><li>Discovery: we agree the scope together</li><li>You get a written scope and a fixed price</li><li>Nothing is built until you approve it</li></ul>
     </div>
     <form id="scopeForm" novalidate>
       <h3>Book a scoping call</h3>
