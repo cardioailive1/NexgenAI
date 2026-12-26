@@ -9,6 +9,7 @@ export function loadConfig(env = process.env) {
   const cfg = {
     nodeEnv: env.NODE_ENV || 'development',
     port: num(env.PORT, 10000),
+    appEnv: ['production', 'staging', 'development'].includes(env.APP_ENV) ? env.APP_ENV : (env.NODE_ENV === 'production' ? 'production' : 'development'),
     appUrl: (env.APP_URL || '').replace(/\/$/, ''),
 
     anthropicKey: env.ANTHROPIC_API_KEY || '',

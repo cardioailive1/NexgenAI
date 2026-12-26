@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import express from 'express';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -11,6 +12,7 @@ import { createAdminRouter } from './admin.js';
 import { publicUser } from './store.js';
 import { nullMailer } from './mailer.js';
 import { SUPPORT, MSG_UNAVAILABLE, errBody } from './http.js';
+import * as sec from './security.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -65,7 +67,22 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
   );
 
   // ── Health ────────────────────────────────────────────────
+  app.use((req, res, next) => {
+    // Request id + one structured access-log line per API call (no bodies, no headers → no secrets).
+    const id = req.get('x-request-id') && /^[\w.-]{1,64}$/.test(req.get('x-request-id')) ? req.get('x-request-id') : randomUUID();
+    req.id = id; res.set('X-Request-Id', id);
+    if (cfg.appEnv === 'staging') res.set('X-Robots-Tag', 'noindex, nofollow');
+    if (req.path.startsWith('/api/')) {
+      const t0 = Date.now();
+      res.on('finish', () => log.info(JSON.stringify({ evt: 'http', id, method: req.method, path: req.path, status: res.statusCode, ms: Date.now() - t0, env: cfg.appEnv })));
+    }
+    next();
+  });
   app.get('/healthz', (_req, res) => res.json({ ok: true }));
+  app.get('/readyz', async (_req, res) => {
+    try { await store.ping(); res.json({ ok: true, db: 'up', env: cfg.appEnv, backend: cfg.anthropicKey ? 'anthropic' : (cfg.nexgenKey ? 'nexgen' : 'none') }); }
+    catch (e) { log.error('[readyz] db check failed:', e); res.status(503).json({ ok: false, db: 'down' }); }
+  });
 
   // ── Stripe webhook (needs the raw body for signature verification) ─
   app.post('/api/stripe/webhook', express.raw({ type: 'application/json', limit: '1mb' }), async (req, res) => {
@@ -174,6 +191,37 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
     }
   });
 
+  // ── Personal API keys (for integrations) ──────────────────
+  async function apiKeyAuth(req, res, next) {
+    const m = /^Bearer\s+(nxk_[A-Za-z0-9_-]{20,80})$/.exec(req.get('authorization') || '');
+    if (!m) return res.status(401).json(errBody('unauthorized', 'Send your API key as: Authorization: Bearer nxk_…'));
+    try {
+      const user = await store.getUserByApiKeyHash(sec.sha256(m[1]));
+      if (!user) return res.status(401).json(errBody('unauthorized', 'Invalid or revoked API key.'));
+      if (user.status !== 'active') return res.status(403).json(errBody('suspended', `This account has been suspended. Contact ${SUPPORT}.`));
+      req.user = user; next();
+    } catch (e) { log.error('[apikey] lookup failed:', e); res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE)); }
+  }
+  app.get('/api/keys', requireUser, async (req, res) => {
+    try { res.json({ keys: await store.listApiKeys(req.user.id) }); }
+    catch (e) { log.error('[keys] list failed:', e); res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE)); }
+  });
+  app.post('/api/keys', requireUser, express.json({ limit: '5kb' }), async (req, res) => {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 60) : '';
+    if (!name) return res.status(400).json(errBody('invalid_request', 'Give the key a name.'));
+    try {
+      if ((await store.listApiKeys(req.user.id)).length >= 5) return res.status(409).json(errBody('limit', 'You can have up to 5 active API keys. Revoke one first.'));
+      const key = 'nxk_' + sec.randomToken();
+      const id = await store.createApiKey(req.user.id, name, key.slice(0, 10), sec.sha256(key));
+      res.status(201).json({ id, name, key, note: 'Copy this key now — it is shown only once.' });
+    } catch (e) { log.error('[keys] create failed:', e); res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE)); }
+  });
+  app.delete('/api/keys/:id', requireUser, async (req, res) => {
+    if (!/^\d{1,12}$/.test(req.params.id)) return res.status(404).json(errBody('not_found', 'Not found.'));
+    try { return (await store.revokeApiKey(req.user.id, req.params.id)) ? res.json({ ok: true }) : res.status(404).json(errBody('not_found', 'Not found.')); }
+    catch (e) { log.error('[keys] revoke failed:', e); res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE)); }
+  });
+
   // ── Run the 4-agent pipeline (streams Anthropic SSE through) ─
   const runLimiter = rateLimit({
     windowMs: 60_000,
@@ -186,7 +234,9 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
 
   const inflight = new Map(); // userId -> count
 
-  app.post('/api/run', requireUser, runLimiter, express.json({ limit: '25mb' }), async (req, res) => {
+  const runHandler = async (req, res) => {
+    const apiMode = !!req.apiMode;           // API-key callers get one JSON reply instead of an SSE stream
+    const t0 = Date.now();
     const userId = req.user.id;
     // Anthropic key wins if both are set; NexGen is used when only it is configured.
     const useNexgen = !cfg.anthropicKey && !!(cfg.nexgenKey && cfg.nexgenBaseUrl);
@@ -223,6 +273,10 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
     res.on('close', () => { if (!res.writableFinished) ac.abort(); });
 
     let runId = null;
+    // Upstream failures happen before a run row exists; record them so the Monitoring tab sees them.
+    const recordFailure = () => store.createRun(userId, cfg.model, apiMode ? 'api' : 'web')
+      .then((id) => store.finishRun(id, { status: 'error', duration_ms: Date.now() - t0 }))
+      .catch((e) => log.error('[run] could not record failure:', e));
     let status = 'ok';
     let inTok = null;
     let outTok = null;
@@ -288,6 +342,7 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
       } catch (e) {
         if (ac.signal.aborted) return;
         log.error(`[run] upstream request failed (${useNexgen ? cfg.nexgenBaseUrl : cfg.anthropicBaseUrl}):`, e && e.cause ? `${e.message}: ${e.cause.code || e.cause.message}` : e);
+        await recordFailure();
         return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
       }
 
@@ -296,6 +351,7 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
         // Details stay in server logs only — never shown to customers.
         const detail = raw && raw.error ? `${raw.error.type || ''}: ${raw.error.message || (typeof raw.error === 'string' ? raw.error : '')}` : '(no JSON body)';
         log.error(`[${useNexgen ? 'nexgen' : 'anthropic'}] upstream ${upstream.status} ${detail}`);
+        await recordFailure();
         if (upstream.status === 429) return res.status(429).json(errBody('rate_limited', MSG_RATE));
         if (upstream.status >= 500) return res.status(503).json(errBody('busy', MSG_BUSY));
         return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
@@ -306,24 +362,28 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
         upstreamJson = await upstream.json().catch(() => null);
         if (!upstreamJson) {
           log.error('[nexgen] console reply was not JSON');
+          await recordFailure();
           return res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE));
         }
       }
 
       try {
-        runId = await store.createRun(userId, cfg.model);
+        runId = await store.createRun(userId, cfg.model, apiMode ? 'api' : 'web');
       } catch (e) {
         log.error('[run] could not record run (continuing):', e);
       }
 
-      res.status(200);
-      res.set({
-        'Content-Type': 'text/event-stream; charset=utf-8',
-        'Cache-Control': 'no-cache, no-transform',
-        Connection: 'keep-alive',
-        'X-Accel-Buffering': 'no',
-      });
-      res.flushHeaders();
+      const send = (chunk) => { if (!apiMode) res.write(chunk); };
+      if (!apiMode) {
+        res.status(200);
+        res.set({
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          Connection: 'keep-alive',
+          'X-Accel-Buffering': 'no',
+        });
+        res.flushHeaders();
+      }
 
       const reader = (useNexgen
         ? (isConsoleKey(cfg.nexgenKey) ? jsonToAnthropicStream(upstreamJson) : nexgenToAnthropic(upstream.body))
@@ -345,12 +405,12 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
               status = 'error';
               const type = ev.error && ev.error.type === 'overloaded_error' ? 'busy' : 'unavailable';
               const message = type === 'busy' ? MSG_BUSY : MSG_UNAVAILABLE;
-              res.write(`event: error\ndata: ${JSON.stringify({ type: 'error', error: { type, message } })}\n\n`);
+              send(`event: error\ndata: ${JSON.stringify({ type: 'error', error: { type, message } })}\n\n`);
               return;
             }
           } catch { /* pass non-JSON through untouched */ }
         }
-        res.write(block + '\n\n');
+        send(block + '\n\n');
       };
 
       while (true) {
@@ -365,7 +425,10 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
         }
       }
       if (buf.trim()) forward(buf.replace(/\r/g, ''));
-      res.end();
+      if (apiMode) {
+        if (status === 'error' || !outText.trim()) { status = 'error'; res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE)); }
+        else res.json({ id: runId != null ? String(runId) : null, output: outText, usage: { input_tokens: inTok, output_tokens: outTok }, remaining_runs: Math.max(0, ent.limit - ent.used - 1) });
+      } else res.end();
     } catch (e) {
       if (ac.signal.aborted) {
         status = 'aborted';
@@ -388,10 +451,18 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
         store.addHistory(userId, q.slice(0, 2000), outText).catch((e) => log.error('[run] history save failed:', e));
       }
       if (runId != null) {
-        store.finishRun(runId, { status, input_tokens: inTok, output_tokens: outTok })
+        store.finishRun(runId, { status, input_tokens: inTok, output_tokens: outTok, duration_ms: Date.now() - t0 })
           .catch((e) => log.error('[run] finishRun failed:', e));
       }
     }
+  };
+  app.post('/api/run', requireUser, runLimiter, express.json({ limit: '25mb' }), runHandler);
+  // Public integration endpoint: Authorization: Bearer nxk_… → full result as JSON.
+  app.post('/api/v1/run', apiKeyAuth, runLimiter, express.json({ limit: '2mb' }), (req, res) => {
+    const b = req.body || {};
+    if (typeof b.prompt === 'string' && !b.messages) req.body = { messages: [{ role: 'user', content: b.prompt }] };
+    req.apiMode = true;
+    return runHandler(req, res);
   });
 
   // ── Frontend ──────────────────────────────────────────────

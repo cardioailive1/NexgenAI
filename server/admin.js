@@ -155,6 +155,10 @@ export function createAdminRouter({ cfg, store, mailer, log = console }) {
     } catch (e) { fail(res, e, 'send reset'); }
   });
 
+  router.get('/metrics', async (_req, res) => {
+    try { res.json(await store.runMetrics(14)); } catch (e) { fail(res, e, 'metrics'); }
+  });
+
   router.get('/audit', async (req, res) => {
     const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
     try { res.json({ entries: await store.listAudit(limit) }); } catch (e) { fail(res, e, 'audit'); }

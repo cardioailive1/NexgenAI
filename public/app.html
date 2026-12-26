@@ -381,6 +381,7 @@ html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,
     <button class="nav-btn ghost" onclick="openUpgradeWall()">&#x1F4B3; Plans</button>
     <button class="nav-btn ghost" id="billingBtn" style="display:none" onclick="openBilling()">Billing</button>
     <button class="nav-btn ghost" onclick="showHistory()">&#x1F4BE; History</button>
+    <button class="nav-btn ghost" onclick="showApiKeys()">&#x1F511; API</button><span id="envBadge" class="nav-badge" style="display:none"></span>
     <button class="nav-btn ghost" onclick="clearWorkspace()">Clear</button>
     <a class="nav-btn ghost" href="/">&#x2190; Home</a>
     <button id="naMFANavBtn" onclick="document.getElementById('nxMFASettings').style.display='flex';nxMFALoadStatus();" style="display:none;padding:5px 12px;background:transparent;border:1px solid rgba(0,200,255,.2);color:#00C8FF;border-radius:6px;font-family:monospace;font-size:9px;cursor:pointer" title="Security &amp; MFA">&#x1F512; MFA</button>
@@ -428,7 +429,7 @@ html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,
       </button>
       <button class="sb-action" onclick="openPanel('ints')">
         <span style="font-size:16px">&#x1F517;</span>
-        <div><div style="font-weight:600">Integrations</div><div style="font-size:7.5px;color:var(--muted)">Prompt library</div></div>
+        <div><div style="font-weight:600">Integration playbooks</div><div style="font-size:7.5px;color:var(--muted)">Ready-made prompts</div></div>
         <span class="sb-action-count">Library</span>
       </button>
       <button class="sb-action" onclick="openConnectWizard()" style="border-color:rgba(0,200,255,.2);background:rgba(0,200,255,.04)">
@@ -523,7 +524,7 @@ html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,
 <div class="panel" id="intsPanel">
   <div class="ph">
     <span style="font-size:20px">&#x1F517;</span>
-    <div class="ph-title">Native Integrations</div>
+    <div class="ph-title">Integration playbooks</div>
     <span class="ph-count" id="intCount"></span>
     <button class="ph-x" onclick="closePanel()">&#x2715;</button>
   </div>
@@ -665,7 +666,7 @@ html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,
       <div style="font-family:var(--font-m);font-size:10px;color:var(--muted)" id="intModalTime"></div>
       <button class="btn-primary" style="font-size:11px;padding:10px 22px" onclick="connectIntegration()">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        Connect &amp; Run Agent
+        Load playbook prompt
       </button>
     </div>
   </div>
@@ -1899,6 +1900,51 @@ function saveOutput() {
   showToast('Saved ✓');
 }
 
+
+// ── API keys (integrations) ──
+function closeApiModal(){ var m=document.getElementById('apiModal'); if(m) m.remove(); }
+function showApiKeys(){
+  closeApiModal();
+  var m=document.createElement('div'); m.id='apiModal';
+  m.style.cssText='position:fixed;inset:0;background:rgba(0,10,20,.8);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);padding:16px';
+  m.onclick=function(e){ if(e.target===m) closeApiModal(); };
+  m.innerHTML='<div style="background:#032B4A;border:1px solid rgba(0,200,255,.35);border-radius:20px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:26px;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.5)">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-family:var(--fd);font-size:21px;font-weight:800">API keys</div><button class="ph-x" onclick="closeApiModal()">✕</button></div>'
+   +'<div style="font-size:13.5px;color:#A9C2D6;line-height:1.6;margin-bottom:16px">Connect NexGen AI to your own tools. Each call runs the full four-agent pipeline and counts as one run on your plan.</div>'
+   +'<div style="display:flex;gap:8px;margin-bottom:12px"><input id="apiKeyName" maxlength="60" placeholder="Key name, e.g. CRM sync" style="flex:1;padding:10px 12px;background:#001A30;border:1px solid rgba(0,200,255,.3);border-radius:10px;color:#fff;font:14px Inter,sans-serif"><button class="btn-primary" style="padding:10px 18px" onclick="createApiKey()">Create key</button></div>'
+   +'<div id="apiKeyNew"></div><div id="apiKeyList" style="margin-bottom:18px"></div>'
+   +'<div style="font-family:var(--fm);font-size:10.5px;letter-spacing:.18em;color:#4FC9F0;margin-bottom:8px">EXAMPLE</div>'
+   +'<pre style="background:#001A30;border:1px solid rgba(0,200,255,.2);border-radius:12px;padding:14px;font:12px/1.6 var(--fm);overflow:auto;color:#C9DAE7;white-space:pre-wrap">curl -X POST '+location.origin+'/api/v1/run \\\n  -H "Authorization: Bearer nxk_YOUR_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"prompt":"Summarise the risks in this contract: ..."}\'</pre>'
+   +'<div style="font-size:12px;color:#8FB0C9;margin-top:10px">Returns JSON: <code>output</code>, <code>usage</code>, <code>remaining_runs</code>. Keep keys secret and revoke any you no longer use.</div></div>';
+  document.body.appendChild(m); loadApiKeys();
+}
+function esc2(t){ return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function loadApiKeys(){
+  window.naApi('GET','/api/keys').then(function(r){
+    var el=document.getElementById('apiKeyList'); if(!el) return;
+    if(!r.ok){ el.textContent=(r.error&&r.error.message)||'Could not load keys.'; return; }
+    var d=r.data;
+    el.innerHTML = d.keys.length ? d.keys.map(function(k){
+      return '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(0,200,255,.18);border-radius:12px;margin-bottom:8px;background:rgba(0,26,48,.5)"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">'+esc2(k.name)+'</div><div style="font-family:var(--fm);font-size:11px;color:#8FB0C9">'+esc2(k.prefix)+'… · '+(k.last_used_at?'last used '+new Date(k.last_used_at).toLocaleDateString():'never used')+'</div></div><button class="out-btn" onclick="revokeApiKey(\''+k.id+'\')">Revoke</button></div>';
+    }).join('') : '<div style="font-size:13px;color:#8FB0C9;padding:8px 2px">No keys yet.</div>';
+  });
+}
+function createApiKey(){
+  var n=document.getElementById('apiKeyName'); if(!n.value.trim()){ n.focus(); return; }
+  window.naApi('POST','/api/keys',{name:n.value.trim()}).then(function(res){
+    var box=document.getElementById('apiKeyNew');
+    if(!res.ok){ box.innerHTML='<div style="color:#FF8A8A;font-size:13px;margin-bottom:10px">'+esc2((res.error&&res.error.message)||'Could not create key.')+'</div>'; return; }
+    var r=res.data; n.value='';
+    document.getElementById('apiKeyNew').innerHTML='<div style="padding:12px;border:1px solid #4FD6A5;border-radius:12px;margin-bottom:12px;background:rgba(79,214,165,.08)"><div style="font-size:12.5px;color:#4FD6A5;margin-bottom:6px">Copy this key now — it is shown only once.</div><code style="font-family:var(--fm);font-size:12px;word-break:break-all;user-select:all">'+esc2(r.key)+'</code></div>';
+    loadApiKeys();
+  });
+}
+function revokeApiKey(id){ if(!confirm('Revoke this key? Anything using it will stop working.')) return; window.naApi('DELETE','/api/keys/'+id).then(loadApiKeys); }
+// Staging banner so nobody mistakes the test site for production
+fetch('/api/auth/config').then(function(r){return r.json();}).then(function(c){
+  if(c&&c.env&&c.env!=='production'){ var b=document.getElementById('envBadge'); if(b){ b.textContent=c.env.toUpperCase(); b.style.display='inline-block'; b.style.background='#FFC85C'; b.style.color='#001A30'; } document.title='['+c.env.toUpperCase()+'] '+document.title; }
+}).catch(function(){});
+
 function showHistory() {
   var modal = document.getElementById('historyModal');
   if (!modal) {
@@ -2143,7 +2189,7 @@ function showIntDetail(id) {
   s('intModalActions', (i.actions||[]).map(function(a){ return '<li>'+a+'</li>'; }).join(''), true);
   s('intModalTriggers', (i.triggers||[]).map(function(t){ return '<li>'+t+'</li>'; }).join(''), true);
   s('intModalAuth', (i.auth||[]).map(function(a){ return '<span class="tag">'+a+'</span>'; }).join(''), true);
-  s('intModalSetup', '\u26A1 ' + (i.setup || ''));
+  s('intModalSetup', '\u26A1 Playbook: NexGen AI does not connect to ' + i.name + ' directly yet. Load the prompt, paste your data, or call NexGen AI from your own systems with an API key (API button).');
   m.dataset.currentId = i.id;
   m.classList.add('open');
   m.style.display = 'flex';
@@ -2154,10 +2200,10 @@ function connectInt(id) {
   var i = INTS_DATA.find(function(x){ return x.id === id; }); if (!i) return;
   closeIntModal && closeIntModal();
   closePanel();
-  var prompt = 'Use the ' + i.name + ' integration to ' + (i.actions||[]).slice(0,2).join(' and ') + '. Show a complete real-world example with actual data retrieval, analysis, and actionable output.';
+  var prompt = 'I use ' + i.name + '. Help me with: ' + (i.actions||[]).slice(0,2).join(' and ') + '. I will paste the relevant data below. Do not assume access to my ' + i.name + ' account; work only from what I provide, and tell me what is missing.\n\nMy data:\n';
   var inp = document.getElementById('prompt');
   if (inp) { inp.value = prompt; inp.focus(); }
-  showToast(i.icon + ' ' + i.name + ' loaded \u2014 press Run');
+  showToast(i.icon + ' ' + i.name + ' playbook loaded \u2014 paste your data, then Run');
 }
 
 window.connectIntegration = function() {

@@ -97,3 +97,21 @@ create table if not exists audit_log (
   created_at timestamptz not null default now()
 );
 create index if not exists audit_created_idx on audit_log (created_at);
+
+-- Observability: how long each run took and where it came from (web app or API key).
+alter table runs add column if not exists duration_ms integer;
+alter table runs add column if not exists source text not null default 'web';
+create index if not exists runs_created_idx on runs (created_at);
+
+-- Personal API keys for integrations (only a SHA-256 hash is stored).
+create table if not exists api_keys (
+  id           bigserial primary key,
+  user_id      uuid not null references users(id) on delete cascade,
+  name         text not null,
+  prefix       text not null,
+  key_hash     text not null unique,
+  created_at   timestamptz not null default now(),
+  last_used_at timestamptz,
+  revoked_at   timestamptz
+);
+create index if not exists api_keys_user_idx on api_keys (user_id);

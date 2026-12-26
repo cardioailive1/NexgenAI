@@ -20,6 +20,7 @@ export function createStore(pool) {
       );
     },
 
+    ping: () => q('select 1'),
     getUserByEmail: (email) => one('select * from users where email = $1', [email]),
     getUserById: (id) => one('select * from users where id = $1', [id]),
 
@@ -163,19 +164,72 @@ export function createStore(pool) {
     },
 
     async countRunsSince(userId, sinceIso) {
-      const r = await one('select count(*) as n from runs where user_id = $1 and created_at >= $2', [userId, sinceIso]);
+      const r = await one('select count(*) as n from runs where user_id = $1 and created_at >= $2 and status <> \'error\'', [userId, sinceIso]);
       return n(r.n);
     },
 
-    async createRun(userId, model) {
-      const r = await one('insert into runs (user_id, model) values ($1, $2) returning id', [userId, model]);
+    async createRun(userId, model, source = 'web') {
+      const r = await one('insert into runs (user_id, model, source) values ($1, $2, $3) returning id', [userId, model, source]);
       return r.id;
     },
 
     finishRun: (runId, p) => q(
-      'update runs set status = $2, input_tokens = $3, output_tokens = $4 where id = $1',
-      [runId, p.status, p.input_tokens ?? null, p.output_tokens ?? null]
+      'update runs set status = $2, input_tokens = $3, output_tokens = $4, duration_ms = $5 where id = $1',
+      [runId, p.status, p.input_tokens ?? null, p.output_tokens ?? null, p.duration_ms ?? null]
     ),
+
+    // ── Observability: aggregate run health for the admin Monitoring tab ──
+    async runMetrics(days = 14) {
+      const since = new Date(Date.now() - days * 86400_000).toISOString();
+      const { rows } = await pool.query(
+        'select id, user_id, status, source, input_tokens, output_tokens, duration_ms, created_at from runs where created_at >= $1 order by id desc', [since]);
+      const dayKey = (d) => new Date(d).toISOString().slice(0, 10);
+      const byDay = new Map();
+      for (let i = days - 1; i >= 0; i--) byDay.set(dayKey(Date.now() - i * 86400_000), { day: null, runs: 0, errors: 0 });
+      const dur = [];
+      const t = { runs: rows.length, ok: 0, error: 0, aborted: 0, api: 0, input_tokens: 0, output_tokens: 0 };
+      for (const r of rows) {
+        if (r.status === 'ok') t.ok++; else if (r.status === 'error') t.error++; else if (r.status === 'aborted') t.aborted++;
+        if (r.source === 'api') t.api++;
+        t.input_tokens += r.input_tokens || 0; t.output_tokens += r.output_tokens || 0;
+        if (r.status === 'ok' && r.duration_ms != null) dur.push(r.duration_ms);
+        const b = byDay.get(dayKey(r.created_at)); if (b) { b.runs++; if (r.status === 'error') b.errors++; }
+      }
+      dur.sort((a, b) => a - b);
+      const pct = (p) => (dur.length ? dur[Math.min(dur.length - 1, Math.floor(p * dur.length))] : null);
+      const finished = t.ok + t.error;
+      return {
+        days, ...t,
+        errorRate: finished ? t.error / finished : 0,
+        avgMs: dur.length ? Math.round(dur.reduce((a, b) => a + b, 0) / dur.length) : null,
+        p50Ms: pct(0.5), p95Ms: pct(0.95),
+        perDay: [...byDay].map(([day, v]) => ({ ...v, day })),
+        recentFailures: rows.filter((r) => r.status === 'error').slice(0, 15)
+          .map((r) => ({ id: String(r.id), source: r.source, duration_ms: r.duration_ms, created_at: r.created_at })),
+      };
+    },
+
+    // ── Personal API keys (integrations) ──
+    async createApiKey(userId, name, prefix, keyHash) {
+      const r = await one('insert into api_keys (user_id, name, prefix, key_hash) values ($1,$2,$3,$4) returning id', [userId, name, prefix, keyHash]);
+      return String(r.id);
+    },
+    async listApiKeys(userId) {
+      const { rows } = await pool.query('select id, name, prefix, created_at, last_used_at from api_keys where user_id = $1 and revoked_at is null order by id desc', [userId]);
+      return rows.map((r) => ({ ...r, id: String(r.id) }));
+    },
+    async revokeApiKey(userId, id) {
+      const { rows } = await pool.query('select id from api_keys where id = $1 and user_id = $2 and revoked_at is null', [id, userId]);
+      if (!rows[0]) return false;
+      await q('update api_keys set revoked_at = now() where id = $1', [id]);
+      return true;
+    },
+    async getUserByApiKeyHash(hash) {
+      const { rows } = await pool.query('select id, user_id from api_keys where key_hash = $1 and revoked_at is null', [hash]);
+      if (!rows[0]) return null;
+      q('update api_keys set last_used_at = now() where id = $1', [rows[0].id]).catch(() => {});
+      return this.getUserById(rows[0].user_id);
+    },
 
     // ── Per-user run history (what the person asked and got back) ──
     async addHistory(userId, query, content, keep = 100) {

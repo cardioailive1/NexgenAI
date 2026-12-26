@@ -157,10 +157,11 @@ html[data-theme=light] .card{background:#fff}
     var cards = h('div', { class: 'cards', id: 'cards' });
     var tabs = h('div', { class: 'tabs' },
       h('button', { class: 'tab' + (state.tab === 'users' ? ' on' : ''), onclick: function () { state.tab = 'users'; render(); } }, 'USERS'),
-      h('button', { class: 'tab' + (state.tab === 'audit' ? ' on' : ''), onclick: function () { state.tab = 'audit'; render(); } }, 'AUDIT LOG'));
+      h('button', { class: 'tab' + (state.tab === 'audit' ? ' on' : ''), onclick: function () { state.tab = 'audit'; render(); } }, 'AUDIT LOG'),
+      h('button', { class: 'tab' + (state.tab === 'monitor' ? ' on' : ''), onclick: function () { state.tab = 'monitor'; render(); } }, 'MONITORING'));
     var body = h('div', { id: 'body' });
     root.appendChild(cards); root.appendChild(tabs); root.appendChild(body);
-    loadStats(); if (state.tab === 'users') loadUsers(); else loadAudit();
+    loadStats(); if (state.tab === 'users') loadUsers(); else if (state.tab === 'monitor') loadMonitor(); else loadAudit();
   }
 
   function card(label, n, sub) {
@@ -285,6 +286,34 @@ html[data-theme=light] .card{background:#fff}
   }
 
   // ── Audit ──
+  function loadMonitor() {
+    var body = document.getElementById('body'); clear(body);
+    api('GET', '/api/admin/metrics').then(function (m) {
+      var ms = function (v) { return v == null ? '—' : v >= 1000 ? (v / 1000).toFixed(1) + 's' : v + 'ms'; };
+      var grid = h('div', { class: 'cards' },
+        card('Runs · 14 days', m.runs, m.api + ' via API'),
+        card('Error rate', (m.errorRate * 100).toFixed(1) + '%', m.error + ' failed · ' + m.aborted + ' cancelled'),
+        card('Latency', ms(m.p50Ms), 'p95 ' + ms(m.p95Ms) + ' · avg ' + ms(m.avgMs)),
+        card('Tokens', (m.input_tokens + m.output_tokens).toLocaleString(), m.input_tokens.toLocaleString() + ' in · ' + m.output_tokens.toLocaleString() + ' out'));
+      body.appendChild(grid);
+      var max = Math.max.apply(null, m.perDay.map(function (d) { return d.runs; }).concat([1]));
+      var bars = h('div', { style: 'display:flex;align-items:flex-end;gap:6px;height:120px;margin:18px 0 6px;border-bottom:1px solid rgba(0,200,255,.3)' });
+      m.perDay.forEach(function (d) {
+        var col = h('div', { title: d.day + ': ' + d.runs + ' runs, ' + d.errors + ' errors', style: 'flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%' });
+        col.appendChild(h('div', { style: 'background:#FF8A8A;height:' + (d.errors / max * 100) + '%;min-height:' + (d.errors ? 2 : 0) + 'px' }));
+        col.appendChild(h('div', { style: 'background:#00C8FF;border-radius:3px 3px 0 0;height:' + ((d.runs - d.errors) / max * 100) + '%;min-height:' + (d.runs - d.errors ? 2 : 0) + 'px' }));
+        bars.appendChild(col);
+      });
+      body.appendChild(h('div', { class: 'em' }, 'Runs per day (cyan = ok, red = failed)'));
+      body.appendChild(bars);
+      body.appendChild(h('h3', { style: 'margin:24px 0 8px;font-size:14px' }, 'Recent failures'));
+      if (!m.recentFailures.length) { body.appendChild(h('div', { class: 'empty' }, 'No failed runs in the last 14 days.')); return; }
+      var tb = h('tbody');
+      m.recentFailures.forEach(function (f) { tb.appendChild(h('tr', null, h('td', { class: 'em' }, fmtDate(f.created_at)), h('td', null, '#' + f.id), h('td', null, h('span', { class: 'badge' }, f.source)), h('td', null, ms(f.duration_ms)))); });
+      body.appendChild(h('table', null, h('thead', null, h('tr', null, h('th', null, 'When'), h('th', null, 'Run'), h('th', null, 'Source'), h('th', null, 'Took'))), tb));
+      body.appendChild(h('div', { class: 'em', style: 'margin-top:8px' }, 'Provider error details are in the server logs (search the run time on Render), never shown to customers.'));
+    }).catch(fail);
+  }
   function loadAudit() {
     var body = document.getElementById('body'); clear(body);
     api('GET', '/api/admin/audit?limit=100').then(function (d) {
