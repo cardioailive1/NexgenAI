@@ -39,3 +39,11 @@
 ## Regression evals
 `evals/cases.json` holds golden cases (structure, relevance, no provider-detail leakage, latency). Run
 `npm run eval` against staging before releases. Add a case whenever a bug is fixed.
+
+## Connectors
+| Symptom | Fix |
+|---|---|
+| Customer: "rejected the saved credentials" | Their token expired/lacks scope — they edit the connection (remove and re-add) |
+| "That address is not allowed" | The REST base URL resolves to a private/internal address (by design) |
+| Delivery fails | Slack/webhook URL revoked, or their endpoint is returning non-2xx; the run itself still succeeds |
+Connector errors that are not customer-fixable are logged as `[connectors] … failed`. Rotating `APP_SECRET` makes saved connections unreadable — customers must re-add them.

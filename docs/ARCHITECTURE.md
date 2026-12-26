@@ -34,3 +34,12 @@ Failed runs do not consume a customer's monthly allowance.
 
 ## Integrations
 Customers create personal API keys (app → **API**) and call `POST /api/v1/run`. See docs/API.md.
+
+## Live connectors (server/connectors.js)
+Customers add connections with their own credentials (app → **Connections**): HubSpot, GitHub, Notion (read),
+any HTTPS REST API (read), Slack incoming webhook and signed webhooks (send results). Credentials are encrypted
+with `APP_SECRET` (AES-256-GCM), never returned to the browser and never sent to the model.
+A run may include `context: [{connectionId, op, params}]` (data is fetched server-side and added to the prompt inside a
+fenced `<connected_data>` block marked as untrusted) and `deliver: {connectionId}` (result is posted after the run).
+All outbound calls use `safeFetch`: https only, public IPs only (DNS checked), no redirects, 10 s timeout, 150 KB cap.
+To add a connector, add an entry to `CONNECTORS` with `fields`, `reads` and `read()` and/or `write()`, plus a test.

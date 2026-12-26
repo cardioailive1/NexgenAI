@@ -22,3 +22,13 @@ Response `200`:
 | 503 | service busy or unavailable — try again later or contact support@corverxis.com |
 
 Each call counts as one run on the owner's plan. Failed calls (5xx) are not counted. Revoke a key any time in the app.
+
+## Using connections from the API
+Connections are created in the app (**Connections**). Then pass their ids:
+```json
+{ "prompt": "Which deals look at risk?",
+  "context": [{ "connectionId": "12", "op": "deals" }],
+  "deliver": { "connectionId": "13" } }
+```
+`context` (max 3) reads data first; `deliver` posts the result to a Slack/webhook connection afterwards. The response adds
+`"delivery": {"ok": true, "name": "..."}`. A connection problem returns `400` with a plain-language message and does not use a run.
