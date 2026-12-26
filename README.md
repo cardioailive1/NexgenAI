@@ -37,3 +37,8 @@ Rotate the Anthropic key that was hardcoded in the original HTML file.
 
 ## Develop
 `npm install && npm test` (pg-mem; set `TEST_DATABASE_URL` for real Postgres), `npm start`.
+
+
+## Docs
+- [Architecture](docs/ARCHITECTURE.md) · [Operations runbook](docs/RUNBOOK.md) · [API](docs/API.md)
+- `npm test` (CI on every PR) and `npm run eval` (live regression evals, see runbook).

@@ -76,9 +76,10 @@ export async function boot(overrides = {}, { email = true } = {}) {
     billingPortal: { sessions: { create: async () => ({ url: 'https://billing.stripe.test/p/abc' }) } },
   };
 
-  const ctx = { store, pool, outbox, cfg, upstreamCalls: [], nextUpstream: () => upstreamResponse(okStream) };
+  const ctx = { store, pool, outbox, cfg, upstreamCalls: [], connectorCalls: [], connectorFetch: async () => new Response('{}', { status: 200 }), nextUpstream: () => upstreamResponse(okStream) };
   const app = createApp({
     cfg, store, stripe, mailer, log: silent,
+    connectorDeps: { fetchImpl: async (url, init) => ctx.connectorFetch(url, init), allowInsecure: false, lookup: async () => [{ address: '93.184.216.34' }] },
     fetchImpl: async (url, init) => { ctx.upstreamCalls.push({ url, init, body: JSON.parse(init.body) }); return ctx.nextUpstream(); },
   });
   const server = await new Promise((r) => { const s = app.listen(0, () => r(s)); });

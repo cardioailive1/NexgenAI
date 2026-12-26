@@ -382,6 +382,8 @@ html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,
     <button class="nav-btn ghost" onclick="openUpgradeWall()">&#x1F4B3; Plans</button>
     <button class="nav-btn ghost" id="billingBtn" style="display:none" onclick="openBilling()">Billing</button>
     <button class="nav-btn ghost" onclick="showHistory()">&#x1F4BE; History</button>
+    <button class="nav-btn ghost" onclick="showConnections()">&#x1F50C; Connections</button>
+    <button class="nav-btn ghost" onclick="showApiKeys()">&#x1F511; API</button><span id="envBadge" class="nav-badge" style="display:none"></span>
     <button class="nav-btn ghost" onclick="clearWorkspace()">Clear</button>
     <a class="nav-btn ghost" href="/">&#x2190; Home</a>
     <button id="naMFANavBtn" onclick="document.getElementById('nxMFASettings').style.display='flex';nxMFALoadStatus();" style="display:none;padding:5px 12px;background:transparent;border:1px solid rgba(0,200,255,.2);color:#00C8FF;border-radius:6px;font-family:monospace;font-size:9px;cursor:pointer" title="Security &amp; MFA">&#x1F512; MFA</button>
@@ -429,7 +431,7 @@ html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,
       </button>
       <button class="sb-action" onclick="openPanel('ints')">
         <span style="font-size:16px">&#x1F517;</span>
-        <div><div style="font-weight:600">Integrations</div><div style="font-size:7.5px;color:var(--muted)">Prompt library</div></div>
+        <div><div style="font-weight:600">Integration playbooks</div><div style="font-size:7.5px;color:var(--muted)">Ready-made prompts</div></div>
         <span class="sb-action-count">Library</span>
       </button>
       <button class="sb-action" onclick="openConnectWizard()" style="border-color:rgba(0,200,255,.2);background:rgba(0,200,255,.04)">
@@ -488,6 +490,7 @@ html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,
     <!-- Input -->
     <div class="input-bar">
       <div id="attRow" class="att-row" style="display:none"></div>
+      <div id="ctxBar" style="display:none;flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>
       <div class="input-row" style="align-items:flex-end;gap:8px">
         <!-- Upload + button -->
         <button class="upload-btn" title="Attach file or image" onclick="document.getElementById('naFileInput').click()">&#x2B;</button>
@@ -524,7 +527,7 @@ html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,
 <div class="panel" id="intsPanel">
   <div class="ph">
     <span style="font-size:20px">&#x1F517;</span>
-    <div class="ph-title">Native Integrations</div>
+    <div class="ph-title">Integration playbooks</div>
     <span class="ph-count" id="intCount"></span>
     <button class="ph-x" onclick="closePanel()">&#x2715;</button>
   </div>
@@ -666,7 +669,7 @@ html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,
       <div style="font-family:var(--font-m);font-size:10px;color:var(--muted)" id="intModalTime"></div>
       <button class="btn-primary" style="font-size:11px;padding:10px 22px" onclick="connectIntegration()">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        Connect &amp; Run Agent
+        Load playbook prompt
       </button>
     </div>
   </div>
@@ -1684,7 +1687,7 @@ async function runTask() {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       credentials: 'same-origin',
-      body: JSON.stringify({ messages: __msgs }),
+      body: JSON.stringify({ messages: __msgs, context: (window.naCtx||[]).map(function(c){return {connectionId:c.connectionId,op:c.op,params:c.params};}), deliver: window.naDeliver ? {connectionId: window.naDeliver.connectionId} : undefined }),
     });
     if (!resp.ok) {
       var errJson = await resp.json().catch(function(){ return {}; });
@@ -1718,6 +1721,7 @@ async function runTask() {
             full += ev.delta.text;
             updateBubbles(full);
           }
+          if (ev.type === 'delivery') { showToast(ev.ok ? ('Sent to ' + ev.name) : ('Could not deliver: ' + (ev.message || 'unknown error'))); }
           if (ev.type === 'error') {
             var se = new Error((ev.error && ev.error.message)
               || 'Something went wrong. Please try again later, or contact support: support@corverxis.com');
@@ -1899,6 +1903,136 @@ function saveOutput() {
   if (btn) { btn.textContent = '✓ Saved'; btn.style.borderColor = 'var(--accent)'; btn.style.color = 'var(--accent)'; setTimeout(function(){ btn.textContent = '✓ Save'; btn.style.borderColor = ''; btn.style.color = ''; }, 2000); }
   showToast('Saved ✓');
 }
+
+
+
+// ── Live connections ──
+var CONN_PARAM = { issues:['repo','owner/repo'], pulls:['repo','owner/repo'], search:['query','search text'], page:['pageId','Notion page id'], get:['path','/v1/orders?limit=20'] };
+window.naCtx = window.naCtx || []; window.naDeliver = window.naDeliver || null;
+function renderCtxBar(){
+  var b=document.getElementById('ctxBar'); if(!b) return;
+  var chips=(window.naCtx||[]).map(function(c,i){ return '<span class="chip" style="cursor:default">📥 '+esc2(c.label)+' · '+esc2(c.op)+' <a href="#" onclick="rmCtx('+i+');return false" style="margin-left:6px;color:inherit">✕</a></span>'; });
+  if(window.naDeliver) chips.push('<span class="chip" style="cursor:default">📤 Send result to '+esc2(window.naDeliver.label)+' <a href="#" onclick="window.naDeliver=null;renderCtxBar();return false" style="margin-left:6px;color:inherit">✕</a></span>');
+  b.innerHTML=chips.join(''); b.style.display=chips.length?'flex':'none';
+}
+function rmCtx(i){ window.naCtx.splice(i,1); renderCtxBar(); }
+function closeConnModal(){ var m=document.getElementById('connModal'); if(m) m.remove(); }
+var _connCatalog=[];
+function showConnections(){
+  closeConnModal();
+  var m=document.createElement('div'); m.id='connModal';
+  m.style.cssText='position:fixed;inset:0;background:rgba(0,10,20,.8);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);padding:16px';
+  m.onclick=function(e){ if(e.target===m) closeConnModal(); };
+  m.innerHTML='<div style="background:#032B4A;border:1px solid rgba(0,200,255,.35);border-radius:20px;max-width:700px;width:100%;max-height:92vh;overflow:auto;padding:26px;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.5)">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-family:var(--fd);font-size:21px;font-weight:800">Connections</div><button class="ph-x" onclick="closeConnModal()">✕</button></div>'
+   +'<div style="font-size:13.5px;color:#A9C2D6;line-height:1.6;margin-bottom:16px">Link your own tools. NexGen AI can <b>read</b> data from them into a run and <b>send results</b> back out. Credentials are encrypted, used only for your runs, and never shown again.</div>'
+   +'<div id="connList" style="margin-bottom:18px"></div>'
+   +'<div style="font-family:var(--fm);font-size:10.5px;letter-spacing:.18em;color:#4FC9F0;margin-bottom:8px">ADD A CONNECTION</div>'
+   +'<select id="connKind" onchange="renderConnForm()" style="width:100%;padding:10px 12px;background:#001A30;border:1px solid rgba(0,200,255,.3);border-radius:10px;color:#fff;font:14px Inter,sans-serif;margin-bottom:10px"></select>'
+   +'<div id="connForm"></div><div id="connMsg" style="font-size:13px;margin-top:8px;min-height:18px"></div></div>';
+  document.body.appendChild(m);
+  window.naApi('GET','/api/connectors').then(function(r){
+    if(!r.ok) return; _connCatalog=r.data.connectors;
+    document.getElementById('connKind').innerHTML=_connCatalog.map(function(c){return '<option value="'+c.kind+'">'+c.icon+' '+esc2(c.label)+'</option>';}).join('');
+    renderConnForm();
+  });
+  loadConnections();
+}
+function renderConnForm(){
+  var k=document.getElementById('connKind').value, c=_connCatalog.filter(function(x){return x.kind===k;})[0]; if(!c) return;
+  var inp='width:100%;padding:10px 12px;background:#001A30;border:1px solid rgba(0,200,255,.3);border-radius:10px;color:#fff;font:14px Inter,sans-serif;margin-bottom:8px';
+  document.getElementById('connForm').innerHTML='<div style="font-size:12.5px;color:#A9C2D6;margin-bottom:10px">'+esc2(c.help)+'</div>'
+   +'<input id="cn_name" maxlength="60" placeholder="Name (e.g. Sales CRM)" style="'+inp+'">'
+   +c.fields.map(function(f){return '<input id="cf_'+f.key+'" '+(f.secret?'type="password" autocomplete="new-password" ':'')+'placeholder="'+esc2(f.label)+'" style="'+inp+'">';}).join('')
+   +'<button class="btn-primary" style="padding:11px 20px" onclick="saveConnection()">Save connection</button>';
+}
+function saveConnection(){
+  var k=document.getElementById('connKind').value, c=_connCatalog.filter(function(x){return x.kind===k;})[0], cfg={};
+  c.fields.forEach(function(f){ cfg[f.key]=document.getElementById('cf_'+f.key).value; });
+  window.naApi('POST','/api/connections',{kind:k,name:document.getElementById('cn_name').value,config:cfg}).then(function(r){
+    var msg=document.getElementById('connMsg');
+    if(!r.ok){ msg.style.color='#FF8A8A'; msg.textContent=(r.error&&r.error.message)||'Could not save.'; return; }
+    msg.style.color='#4FD6A5'; msg.textContent='Saved. Use “Test” to check it works.'; renderConnForm(); loadConnections();
+  });
+}
+function loadConnections(){
+  window.naApi('GET','/api/connections').then(function(r){
+    var el=document.getElementById('connList'); if(!el) return;
+    if(!r.ok){ el.textContent='Could not load connections.'; return; }
+    window._conns=r.data.connections;
+    el.innerHTML=r.data.connections.length?r.data.connections.map(function(c){
+      return '<div style="padding:12px;border:1px solid rgba(0,200,255,.18);border-radius:12px;margin-bottom:8px;background:rgba(0,26,48,.5)"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:140px"><div style="font-weight:600;font-size:14px">'+esc2(c.name)+'</div><div style="font-family:var(--fm);font-size:11px;color:#8FB0C9">'+esc2(c.kind)+'</div></div>'
+       +'<button class="out-btn" onclick="useConn(\''+c.id+'\')">Use</button><button class="out-btn" onclick="testConn(\''+c.id+'\')">Test</button><button class="out-btn" onclick="delConn(\''+c.id+'\')">Remove</button></div><div id="cs_'+c.id+'" style="font-size:12.5px;margin-top:8px;color:#A9C2D6;word-break:break-word"></div></div>';
+    }).join(''):'<div style="font-size:13px;color:#8FB0C9;padding:4px 2px">No connections yet.</div>';
+  });
+}
+function connDef(id){ var c=(window._conns||[]).filter(function(x){return String(x.id)===String(id);})[0]; return c?{c:c,d:_connCatalog.filter(function(x){return x.kind===c.kind;})[0]}:null; }
+function connPrompt(id, mode){
+  var x=connDef(id), s=document.getElementById('cs_'+id); if(!x||!s) return;
+  if(x.d.canWrite){ return null; }
+  var ops=Object.keys(x.d.reads);
+  s.innerHTML='<select id="op_'+id+'" onchange="connParam(\''+id+'\')" style="padding:8px;background:#001A30;border:1px solid rgba(0,200,255,.3);border-radius:8px;color:#fff;margin-right:6px">'+ops.map(function(o){return '<option value="'+o+'">'+esc2(x.d.reads[o])+'</option>';}).join('')+'</select><input id="pp_'+id+'" style="padding:8px;background:#001A30;border:1px solid rgba(0,200,255,.3);border-radius:8px;color:#fff;display:none;margin-right:6px"> <button class="out-btn" onclick="'+(mode==='test'?'runConnTest':'addCtx')+'(\''+id+'\')">'+(mode==='test'?'Run test':'Use in next run')+'</button>';
+  connParam(id);
+}
+function connParam(id){ var o=document.getElementById('op_'+id), p=document.getElementById('pp_'+id); if(!o||!p) return; var spec=CONN_PARAM[o.value]; if(spec){ p.style.display='inline-block'; p.placeholder=spec[1]; } else p.style.display='none'; }
+function connParams(id){ var o=document.getElementById('op_'+id).value, p=document.getElementById('pp_'+id), spec=CONN_PARAM[o], params={}; if(spec) params[spec[0]]=p.value; return {op:o,params:params}; }
+function useConn(id){
+  var x=connDef(id); if(!x) return;
+  if(x.d.canWrite){ window.naDeliver={connectionId:id,label:x.c.name}; renderCtxBar(); closeConnModal(); showToast('Results will be sent to '+x.c.name); return; }
+  connPrompt(id,'use');
+}
+function addCtx(id){ var x=connDef(id), q=connParams(id); window.naCtx.push({connectionId:id,op:q.op,params:q.params,label:x.c.name}); renderCtxBar(); closeConnModal(); showToast('Data from '+x.c.name+' will be added to your next run'); }
+function testConn(id){
+  var x=connDef(id), s=document.getElementById('cs_'+id);
+  if(x.d.canWrite){ s.textContent='Sending test message…'; return window.naApi('POST','/api/connections/'+id+'/test',{}).then(function(r){ s.style.color=r.ok?'#4FD6A5':'#FF8A8A'; s.textContent=r.ok?r.data.preview:((r.error&&r.error.message)||'Failed.'); }); }
+  connPrompt(id,'test');
+}
+function runConnTest(id){ var q=connParams(id), s=document.getElementById('cs_'+id); window.naApi('POST','/api/connections/'+id+'/test',q).then(function(r){ var box=document.createElement('div'); box.style.cssText='margin-top:8px;font-family:var(--fm);font-size:11.5px;white-space:pre-wrap;color:'+(r.ok?'#4FD6A5':'#FF8A8A'); box.textContent=r.ok?('✓ Works. Preview:\n'+r.data.preview):((r.error&&r.error.message)||'Failed.'); s.appendChild(box); }); }
+function delConn(id){ if(!confirm('Remove this connection?')) return; window.naApi('DELETE','/api/connections/'+id).then(function(){ window.naCtx=window.naCtx.filter(function(c){return c.connectionId!==id;}); if(window.naDeliver&&window.naDeliver.connectionId===id) window.naDeliver=null; renderCtxBar(); loadConnections(); }); }
+
+// ── API keys (integrations) ──
+function closeApiModal(){ var m=document.getElementById('apiModal'); if(m) m.remove(); }
+function showApiKeys(){
+  closeApiModal();
+  var m=document.createElement('div'); m.id='apiModal';
+  m.style.cssText='position:fixed;inset:0;background:rgba(0,10,20,.8);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);padding:16px';
+  m.onclick=function(e){ if(e.target===m) closeApiModal(); };
+  m.innerHTML='<div style="background:#032B4A;border:1px solid rgba(0,200,255,.35);border-radius:20px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:26px;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.5)">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-family:var(--fd);font-size:21px;font-weight:800">API keys</div><button class="ph-x" onclick="closeApiModal()">✕</button></div>'
+   +'<div style="font-size:13.5px;color:#A9C2D6;line-height:1.6;margin-bottom:16px">Connect NexGen AI to your own tools. Each call runs the full four-agent pipeline and counts as one run on your plan.</div>'
+   +'<div style="display:flex;gap:8px;margin-bottom:12px"><input id="apiKeyName" maxlength="60" placeholder="Key name, e.g. CRM sync" style="flex:1;padding:10px 12px;background:#001A30;border:1px solid rgba(0,200,255,.3);border-radius:10px;color:#fff;font:14px Inter,sans-serif"><button class="btn-primary" style="padding:10px 18px" onclick="createApiKey()">Create key</button></div>'
+   +'<div id="apiKeyNew"></div><div id="apiKeyList" style="margin-bottom:18px"></div>'
+   +'<div style="font-family:var(--fm);font-size:10.5px;letter-spacing:.18em;color:#4FC9F0;margin-bottom:8px">EXAMPLE</div>'
+   +'<pre style="background:#001A30;border:1px solid rgba(0,200,255,.2);border-radius:12px;padding:14px;font:12px/1.6 var(--fm);overflow:auto;color:#C9DAE7;white-space:pre-wrap">curl -X POST '+location.origin+'/api/v1/run \\\n  -H "Authorization: Bearer nxk_YOUR_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"prompt":"Summarise the risks in this contract: ..."}\'</pre>'
+   +'<div style="font-size:12px;color:#8FB0C9;margin-top:10px">Returns JSON: <code>output</code>, <code>usage</code>, <code>remaining_runs</code>. Keep keys secret and revoke any you no longer use.</div></div>';
+  document.body.appendChild(m); loadApiKeys();
+}
+function esc2(t){ return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function loadApiKeys(){
+  window.naApi('GET','/api/keys').then(function(r){
+    var el=document.getElementById('apiKeyList'); if(!el) return;
+    if(!r.ok){ el.textContent=(r.error&&r.error.message)||'Could not load keys.'; return; }
+    var d=r.data;
+    el.innerHTML = d.keys.length ? d.keys.map(function(k){
+      return '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(0,200,255,.18);border-radius:12px;margin-bottom:8px;background:rgba(0,26,48,.5)"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">'+esc2(k.name)+'</div><div style="font-family:var(--fm);font-size:11px;color:#8FB0C9">'+esc2(k.prefix)+'… · '+(k.last_used_at?'last used '+new Date(k.last_used_at).toLocaleDateString():'never used')+'</div></div><button class="out-btn" onclick="revokeApiKey(\''+k.id+'\')">Revoke</button></div>';
+    }).join('') : '<div style="font-size:13px;color:#8FB0C9;padding:8px 2px">No keys yet.</div>';
+  });
+}
+function createApiKey(){
+  var n=document.getElementById('apiKeyName'); if(!n.value.trim()){ n.focus(); return; }
+  window.naApi('POST','/api/keys',{name:n.value.trim()}).then(function(res){
+    var box=document.getElementById('apiKeyNew');
+    if(!res.ok){ box.innerHTML='<div style="color:#FF8A8A;font-size:13px;margin-bottom:10px">'+esc2((res.error&&res.error.message)||'Could not create key.')+'</div>'; return; }
+    var r=res.data; n.value='';
+    document.getElementById('apiKeyNew').innerHTML='<div style="padding:12px;border:1px solid #4FD6A5;border-radius:12px;margin-bottom:12px;background:rgba(79,214,165,.08)"><div style="font-size:12.5px;color:#4FD6A5;margin-bottom:6px">Copy this key now — it is shown only once.</div><code style="font-family:var(--fm);font-size:12px;word-break:break-all;user-select:all">'+esc2(r.key)+'</code></div>';
+    loadApiKeys();
+  });
+}
+function revokeApiKey(id){ if(!confirm('Revoke this key? Anything using it will stop working.')) return; window.naApi('DELETE','/api/keys/'+id).then(loadApiKeys); }
+// Staging banner so nobody mistakes the test site for production
+fetch('/api/auth/config').then(function(r){return r.json();}).then(function(c){
+  if(c&&c.env&&c.env!=='production'){ var b=document.getElementById('envBadge'); if(b){ b.textContent=c.env.toUpperCase(); b.style.display='inline-block'; b.style.background='#FFC85C'; b.style.color='#001A30'; } document.title='['+c.env.toUpperCase()+'] '+document.title; }
+}).catch(function(){});
 
 function showHistory() {
   var modal = document.getElementById('historyModal');
@@ -2144,7 +2278,7 @@ function showIntDetail(id) {
   s('intModalActions', (i.actions||[]).map(function(a){ return '<li>'+a+'</li>'; }).join(''), true);
   s('intModalTriggers', (i.triggers||[]).map(function(t){ return '<li>'+t+'</li>'; }).join(''), true);
   s('intModalAuth', (i.auth||[]).map(function(a){ return '<span class="tag">'+a+'</span>'; }).join(''), true);
-  s('intModalSetup', '\u26A1 ' + (i.setup || ''));
+  s('intModalSetup', '\u26A1 Playbook: NexGen AI has live connections for HubSpot, GitHub, Notion, Slack, webhooks and any REST API (Connections button). For ' + i.name + ', load this playbook prompt and paste your data, or call NexGen AI from your own systems with an API key (API button).');
   m.dataset.currentId = i.id;
   m.classList.add('open');
   m.style.display = 'flex';
@@ -2155,10 +2289,10 @@ function connectInt(id) {
   var i = INTS_DATA.find(function(x){ return x.id === id; }); if (!i) return;
   closeIntModal && closeIntModal();
   closePanel();
-  var prompt = 'Use the ' + i.name + ' integration to ' + (i.actions||[]).slice(0,2).join(' and ') + '. Show a complete real-world example with actual data retrieval, analysis, and actionable output.';
+  var prompt = 'I use ' + i.name + '. Help me with: ' + (i.actions||[]).slice(0,2).join(' and ') + '. I will paste the relevant data below. Do not assume access to my ' + i.name + ' account; work only from what I provide, and tell me what is missing.\n\nMy data:\n';
   var inp = document.getElementById('prompt');
   if (inp) { inp.value = prompt; inp.focus(); }
-  showToast(i.icon + ' ' + i.name + ' loaded \u2014 press Run');
+  showToast(i.icon + ' ' + i.name + ' playbook loaded \u2014 paste your data, then Run');
 }
 
 window.connectIntegration = function() {

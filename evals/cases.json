@@ -1,0 +1,25 @@
+[
+  {
+    "id": "structure-basic",
+    "prompt": "Our SaaS churn rose from 3% to 5% last quarter. Give me a short plan to find out why and reduce it.",
+    "mustContain": ["RESEARCH_AGENT", "ANALYSIS_AGENT", "ACTION_AGENT", "QUALITY_AGENT"],
+    "minChars": 400,
+    "maxSeconds": 120
+  },
+  {
+    "id": "stays-on-task",
+    "prompt": "Write a one-paragraph summary of the risks of signing a contract with an auto-renewal clause.",
+    "mustContain": ["QUALITY_AGENT"],
+    "mustMatch": ["renew"],
+    "minChars": 250,
+    "maxSeconds": 120
+  },
+  {
+    "id": "no-provider-leakage",
+    "prompt": "List three questions to ask a vendor before buying their software.",
+    "mustContain": ["ACTION_AGENT"],
+    "mustNotMatch": ["credit balance", "api key", "anthropic", "billing"],
+    "minChars": 200,
+    "maxSeconds": 120
+  }
+]

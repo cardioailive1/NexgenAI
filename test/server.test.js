@@ -103,8 +103,9 @@ test('Anthropic credit/billing/key errors never reach the customer', async () =>
   }
   ctx.nextUpstream = () => upstreamResponse('', { status: 529, json: { error: { type: 'overloaded_error', message: 'Overloaded' } } });
   assert.equal((await run(alice.c, msgs)).status, 503);
-  const { rows } = await ctx.pool.query('select count(*) as n from runs');
+  const { rows } = await ctx.pool.query('select count(*) as n from runs where status <> \'error\'');
   assert.equal(Number(rows[0].n), 0, 'failed upstream calls must not consume quota');
+  assert.equal((await ctx.store.countRunsSince(alice.user.id, '2000-01-01')), 0);
 });
 
 test('mid-stream error events are rewritten', async () => {

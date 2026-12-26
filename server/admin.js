@@ -155,6 +155,9 @@ export function createAdminRouter({ cfg, store, mailer, log = console }) {
     } catch (e) { fail(res, e, 'send reset'); }
   });
 
+  router.get('/metrics', async (_req, res) => {
+    try { res.json(await store.runMetrics(14)); } catch (e) { fail(res, e, 'metrics'); }
+  });
   router.get('/scoping', async (_req, res) => {
     try { res.json({ requests: await store.listScoping(200) }); } catch (e) { fail(res, e, 'scoping list'); }
   });
