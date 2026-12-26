@@ -146,6 +146,17 @@ html[data-theme=light] .label{color:#00739A}
 html[data-theme=light] .stat span,html[data-theme=light] .hero .stats small{color:#3E5A72}
 html[data-theme=light] footer p,html[data-theme=light] footer a{color:#A9C2D6}
 html[data-theme=light] footer b,html[data-theme=light] footer h4{color:#fff}
+
+.custom{display:grid;grid-template-columns:1.1fr 1fr;gap:36px;align-items:center;max-width:980px;margin:28px auto 0;padding:34px;border-radius:18px;border:1px solid rgba(0,200,255,.35);background:linear-gradient(135deg,rgba(0,200,255,.1),var(--surface))}
+.custom h3{font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:-.02em;margin:8px 0 10px}
+.custom p{color:var(--muted);margin-bottom:20px;font-size:15px}
+.custom ul{list-style:none;display:grid}.custom li{padding:11px 0 11px 28px;border-bottom:1px solid var(--border);position:relative;font-size:14.5px;color:var(--light)}
+.custom li:last-child{border:0}.custom li::before{content:"✓";position:absolute;left:0;color:#00C8FF;font-weight:800}
+@media(max-width:1000px){.custom{grid-template-columns:1fr;gap:20px;padding:26px}}
+#cookieNote{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;z-index:90;display:none;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-radius:14px;background:#001A30;border:1px solid rgba(0,200,255,.4);box-shadow:0 12px 40px rgba(0,0,0,.45);color:#C9DAE7;font-size:13.5px}
+#cookieNote button{background:#00C8FF;color:#001A30;border:0;border-radius:9px;padding:8px 16px;font-weight:700;cursor:pointer;font-family:inherit}
+#cookieNote a{color:#00C8FF}
+@media(max-width:700px){nav{height:60px}.brand small{display:none}.brand b{font-size:15px;white-space:nowrap}.links{gap:8px}.links a:not(.btn){display:none}.links .btn,.navbtn{padding:8px 14px!important;font-size:13px!important;white-space:nowrap;line-height:1.2}.nx-theme-btn{width:36px;height:36px}.logo{width:32px;height:32px}}
 </style>
 </head>
 <body>
@@ -271,6 +282,16 @@ Checks, caveats and items to verify.</pre>
       <a class="btn ghost" href="mailto:support@corverxis.com?subject=NexGen%20AI%20Enterprise">Contact us</a></div>
   </div>
   <p class="center sub" style="margin:26px auto 0;font-size:13px">Prices in USD. A task is one run of the four-agent pipeline.</p>
+
+  <div class="custom" id="custom">
+    <div><div class="label">Custom agent builds</div><h3>Need agents built around your workflow?</h3>
+      <p>Corverxis Technologies also engineers custom agent systems. Tell us what you want automated and we scope it with you — fixed scope agreed up front, nothing starts until you approve it.</p>
+      <a class="btn" href="mailto:support@corverxis.com?subject=NexGen%20AI%20scoping%20call">Book a scoping call</a></div>
+    <ul>
+      <li>Agent system design and engineering</li><li>Model orchestration and tool use</li><li>API and data integrations for your stack</li>
+      <li>Evaluation and regression testing</li><li>Staging and production deployment</li><li>Monitoring, handoff documentation and runbook</li>
+    </ul>
+  </div>
 </div></section>
 
 <section><div class="wrap">
@@ -363,5 +384,7 @@ function nxTheme(){var l=document.documentElement.getAttribute('data-theme')==='
 function nxThemeSync(){var l=document.documentElement.getAttribute('data-theme')==='light';document.querySelectorAll('.nx-theme-btn').forEach(function(b){b.setAttribute('aria-pressed',l);b.setAttribute('aria-label',l?'Switch to dark mode':'Switch to light mode');b.title=b.getAttribute('aria-label');b.querySelector('.sun').style.display=l?'none':'block';b.querySelector('.moon').style.display=l?'block':'none'})}
 document.addEventListener('DOMContentLoaded',nxThemeSync);
 </script>
+<div id="cookieNote" role="region" aria-label="Cookie notice"><span style="flex:1;min-width:200px">We only use the cookies needed to keep you signed in and remember your theme. No advertising or tracking cookies.</span><button type="button" onclick="try{localStorage.setItem('nx_cookie_ok','1')}catch(e){}this.parentNode.style.display='none'">Got it</button></div>
+<script>try{if(!localStorage.getItem('nx_cookie_ok'))document.getElementById('cookieNote').style.display='flex'}catch(e){}</script>
 </body>
 </html>
