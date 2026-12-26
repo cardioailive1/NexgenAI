@@ -230,6 +230,22 @@ export function createStore(pool) {
       q('update api_keys set last_used_at = now() where id = $1', [rows[0].id]).catch(() => {});
       return this.getUserById(rows[0].user_id);
     },
+    // ── Custom-build scoping requests ──
+    async addScoping(r) {
+      const row = await one('insert into scoping_requests (name, email, company, details) values ($1,$2,$3,$4) returning id',
+        [r.name, r.email, r.company || null, r.details]);
+      return String(row.id);
+    },
+    async listScoping(limit = 100) {
+      const { rows } = await pool.query('select id, name, email, company, details, status, created_at from scoping_requests order by id desc');
+      return rows.slice(0, limit).map((x) => ({ ...x, id: String(x.id) }));
+    },
+    async setScopingStatus(id, status) {
+      const { rows } = await pool.query('select id from scoping_requests where id = $1', [id]);
+      if (!rows[0]) return false;
+      await q('update scoping_requests set status = $2 where id = $1', [id, status]);
+      return true;
+    },
 
     // ── Per-user run history (what the person asked and got back) ──
     async addHistory(userId, query, content, keep = 100) {

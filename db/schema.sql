@@ -115,3 +115,14 @@ create table if not exists api_keys (
   revoked_at   timestamptz
 );
 create index if not exists api_keys_user_idx on api_keys (user_id);
+-- Custom agent-build enquiries from the public landing page.
+create table if not exists scoping_requests (
+  id         bigserial primary key,
+  name       text not null,
+  email      text not null,
+  company    text,
+  details    text not null,
+  status     text not null default 'new',            -- new | contacted | closed
+  created_at timestamptz not null default now()
+);
+create index if not exists scoping_created_idx on scoping_requests (created_at);

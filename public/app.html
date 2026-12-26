@@ -364,6 +364,7 @@ html[data-theme=light] .out-btn{color:#1F3A52;border-color:#A9D9EC}
 html[data-theme=light] .out-btn:hover{background:#E8F6FC}
 html[data-theme=light] .out-btn.primary{color:#001A30}
 html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,.25)}
+#cookieNote{position:fixed;left:16px;bottom:16px;max-width:520px;z-index:90;display:none;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-radius:14px;background:#001A30;border:1px solid rgba(0,200,255,.4);box-shadow:0 12px 40px rgba(0,0,0,.45);color:#C9DAE7;font-size:13.5px}#cookieNote button{background:#00C8FF;color:#001A30;border:0;border-radius:9px;padding:8px 16px;font-weight:700;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
@@ -3236,6 +3237,8 @@ function nxTheme(){var l=document.documentElement.getAttribute('data-theme')==='
 function nxThemeSync(){var l=document.documentElement.getAttribute('data-theme')==='light';document.querySelectorAll('.nx-theme-btn').forEach(function(b){b.setAttribute('aria-pressed',l);b.setAttribute('aria-label',l?'Switch to dark mode':'Switch to light mode');b.title=b.getAttribute('aria-label');b.querySelector('.sun').style.display=l?'none':'block';b.querySelector('.moon').style.display=l?'block':'none'})}
 document.addEventListener('DOMContentLoaded',nxThemeSync);
 </script>
+<div id="cookieNote" role="region" aria-label="Cookie notice"><span style="flex:1;min-width:200px">We only use the cookies needed to keep you signed in and remember your theme. No advertising or tracking cookies.</span><button type="button" onclick="try{localStorage.setItem('nx_cookie_ok','1')}catch(e){}this.parentNode.style.display='none'">Got it</button></div>
+<script>try{if(!localStorage.getItem('nx_cookie_ok'))document.getElementById('cookieNote').style.display='flex'}catch(e){}</script>
 </body>
 
 </html>
