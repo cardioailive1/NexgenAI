@@ -157,10 +157,11 @@ html[data-theme=light] .card{background:#fff}
     var cards = h('div', { class: 'cards', id: 'cards' });
     var tabs = h('div', { class: 'tabs' },
       h('button', { class: 'tab' + (state.tab === 'users' ? ' on' : ''), onclick: function () { state.tab = 'users'; render(); } }, 'USERS'),
-      h('button', { class: 'tab' + (state.tab === 'audit' ? ' on' : ''), onclick: function () { state.tab = 'audit'; render(); } }, 'AUDIT LOG'));
+      h('button', { class: 'tab' + (state.tab === 'audit' ? ' on' : ''), onclick: function () { state.tab = 'audit'; render(); } }, 'AUDIT LOG'),
+      h('button', { class: 'tab' + (state.tab === 'scoping' ? ' on' : ''), onclick: function () { state.tab = 'scoping'; render(); } }, 'BUILD REQUESTS'));
     var body = h('div', { id: 'body' });
     root.appendChild(cards); root.appendChild(tabs); root.appendChild(body);
-    loadStats(); if (state.tab === 'users') loadUsers(); else loadAudit();
+    loadStats(); if (state.tab === 'users') loadUsers(); else if (state.tab === 'scoping') loadScoping(); else loadAudit();
   }
 
   function card(label, n, sub) {
@@ -285,6 +286,24 @@ html[data-theme=light] .card{background:#fff}
   }
 
   // ── Audit ──
+  function loadScoping() {
+    var body = document.getElementById('body'); clear(body);
+    api('GET', '/api/admin/scoping').then(function (d) {
+      if (!d.requests.length) { body.appendChild(h('div', { class: 'empty' }, 'No custom-build requests yet.')); return; }
+      var tb = h('tbody');
+      d.requests.forEach(function (r) {
+        var sel = h('select', { onchange: function () { api('POST', '/api/admin/scoping/' + r.id, { status: sel.value }).catch(fail); } });
+        ['new', 'contacted', 'closed'].forEach(function (v) { sel.appendChild(h('option', { value: v, selected: v === r.status ? 'selected' : null }, v)); });
+        tb.appendChild(h('tr', null,
+          h('td', { class: 'em' }, fmtDate(r.created_at)),
+          h('td', null, r.name, h('div', { class: 'em' }, r.company || '')),
+          h('td', null, h('a', { href: 'mailto:' + r.email }, r.email)),
+          h('td', { style: 'white-space:pre-wrap;max-width:420px' }, r.details),
+          h('td', null, sel)));
+      });
+      body.appendChild(h('table', null, h('thead', null, h('tr', null, h('th', null, 'Received'), h('th', null, 'From'), h('th', null, 'Email'), h('th', null, 'What they want built'), h('th', null, 'Status'))), tb));
+    }).catch(fail);
+  }
   function loadAudit() {
     var body = document.getElementById('body'); clear(body);
     api('GET', '/api/admin/audit?limit=100').then(function (d) {

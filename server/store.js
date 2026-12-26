@@ -177,6 +177,23 @@ export function createStore(pool) {
       [runId, p.status, p.input_tokens ?? null, p.output_tokens ?? null]
     ),
 
+    // ── Custom-build scoping requests ──
+    async addScoping(r) {
+      const row = await one('insert into scoping_requests (name, email, company, details) values ($1,$2,$3,$4) returning id',
+        [r.name, r.email, r.company || null, r.details]);
+      return String(row.id);
+    },
+    async listScoping(limit = 100) {
+      const { rows } = await pool.query('select id, name, email, company, details, status, created_at from scoping_requests order by id desc');
+      return rows.slice(0, limit).map((x) => ({ ...x, id: String(x.id) }));
+    },
+    async setScopingStatus(id, status) {
+      const { rows } = await pool.query('select id from scoping_requests where id = $1', [id]);
+      if (!rows[0]) return false;
+      await q('update scoping_requests set status = $2 where id = $1', [id, status]);
+      return true;
+    },
+
     // ── Per-user run history (what the person asked and got back) ──
     async addHistory(userId, query, content, keep = 100) {
       await q('insert into run_history (user_id, query, content) values ($1, $2, $3)', [userId, query, content]);

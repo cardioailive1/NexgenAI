@@ -97,3 +97,15 @@ create table if not exists audit_log (
   created_at timestamptz not null default now()
 );
 create index if not exists audit_created_idx on audit_log (created_at);
+
+-- Custom agent-build enquiries from the public landing page.
+create table if not exists scoping_requests (
+  id         bigserial primary key,
+  name       text not null,
+  email      text not null,
+  company    text,
+  details    text not null,
+  status     text not null default 'new',            -- new | contacted | closed
+  created_at timestamptz not null default now()
+);
+create index if not exists scoping_created_idx on scoping_requests (created_at);
