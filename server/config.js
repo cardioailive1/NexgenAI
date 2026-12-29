@@ -47,7 +47,9 @@ export function loadConfig(env = process.env) {
     rateLimitScale: num(env.RATE_LIMIT_SCALE, 1),
 
     // Stripe Payment Links, one per plan. Must be created for the same price as the plan amount below.
-    paymentLinks: { starter: env.PAYMENT_LINK_STARTER || '', pro: env.PAYMENT_LINK_PRO || '', enterprise: env.PAYMENT_LINK_ENTERPRISE || '' },
+    paymentLinks: { starter: env.PAYMENT_LINK_STARTER || '', pro: env.PAYMENT_LINK_PRO || '', enterprise: env.PAYMENT_LINK_ENTERPRISE || '', pack: env.PAYMENT_LINK_PACK || '' },
+    // Extra runs, sold when a customer has used their monthly allowance. Balance carries over until used.
+    pack: { amount: num(env.PACK_AMOUNT, 9900), runs: num(env.PACK_RUNS, 50) },
     plans: {
       starter:    { amount: num(env.PLAN_STARTER_AMOUNT, 19900),  monthlyRuns: num(env.PLAN_STARTER_RUNS, 100) },
       pro:        { amount: num(env.PLAN_PRO_AMOUNT, 44900),     monthlyRuns: num(env.PLAN_PRO_RUNS, 500) },
