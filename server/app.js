@@ -141,6 +141,14 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
       const used = await store.countRunsSince(userId, monthStartIso());
       return { sub, paid: true, plan: 'pro', limit: (cfg.plans.pro || cfg.plans.starter).monthlyRuns, used, extra: 0 };
     }
+    if (!isActive(sub)) {
+      // Admins run the service: they use it without a paid plan (same limits as Pro).
+      const u = await store.getUserById(userId);
+      if (u && u.role === 'admin') {
+        const used = await store.countRunsSince(userId, monthStartIso());
+        return { sub, paid: true, plan: 'pro', limit: cfg.plans.pro.monthlyRuns, used, extra: await store.packBalance(userId) };
+      }
+    }
     const paid = isActive(sub);
     const plan = paid ? sub.plan : null;
     const limit = paid ? (cfg.plans[plan] || cfg.plans.starter).monthlyRuns : 0;

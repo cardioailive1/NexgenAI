@@ -244,3 +244,14 @@ test('extra-run packs: buy more after the allowance is used; replay-safe; failed
   r = await run(alice.c, msgs); await r.text();
   assert.equal(await ctx.store.packBalance(alice.user.id), ctx.cfg.pack.runs - 1); // failed run costs nothing
 });
+
+test('admins use the service without a paid plan; ordinary users still hit the payment wall', async () => {
+  await reset();
+  assert.equal((await run(alice.c, msgs)).status, 402);
+  await ctx.store.updateUser(alice.user.id, { role: 'admin' });
+  const me = await (await alice.c.get('/api/me')).json();
+  assert.deepEqual([me.paid, me.plan], [true, 'pro']);
+  const r = await run(alice.c, msgs); assert.equal(r.status, 200); await r.text();
+  assert.equal((await run(bob.c, msgs)).status, 402);
+  await ctx.store.updateUser(alice.user.id, { role: 'user' });
+});
