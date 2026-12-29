@@ -398,9 +398,9 @@ html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,
   <div class="trial-dot"></div>
   <span id="trialTxt" style="font-family:var(--fm);font-size:10px;color:var(--fg)"><strong style="color:var(--accent)">Choose a plan</strong> to start running NexGen AI agents</span>
   <div style="display:flex;gap:6px;align-items:center">
-    <button onclick="goCheckout('starter','https://buy.stripe.com/5kQ6oH1WG6Dr5eP2F41oI0f')" style="padding:4px 10px;background:transparent;border:1px solid rgba(0,200,255,.3);color:var(--accent);border-radius:5px;font-family:var(--fm);font-size:8px;cursor:pointer">Starter $99</button>
-    <button onclick="goCheckout('pro','https://buy.stripe.com/3cI6oH30K5zn36HenM1oI0g')" style="padding:4px 10px;background:var(--accent);color:var(--black);border:none;border-radius:5px;font-family:var(--fm);font-size:8px;font-weight:700;cursor:pointer">Pro $299 &#x2605;</button>
-    <button onclick="goCheckout('enterprise','https://buy.stripe.com/eVqdR96cW8Lz9v593s1oI06')" style="padding:4px 10px;background:transparent;border:1px solid rgba(0,200,255,.15);color:var(--dim);border-radius:5px;font-family:var(--fm);font-size:8px;cursor:pointer">Enterprise</button>
+    <button onclick="goCheckout('starter')" style="padding:4px 10px;background:transparent;border:1px solid rgba(0,200,255,.3);color:var(--accent);border-radius:5px;font-family:var(--fm);font-size:8px;cursor:pointer">Starter $99</button>
+    <button onclick="goCheckout('pro')" style="padding:4px 10px;background:var(--accent);color:var(--black);border:none;border-radius:5px;font-family:var(--fm);font-size:8px;font-weight:700;cursor:pointer">Pro $299 &#x2605;</button>
+    <button onclick="goCheckout('enterprise')" style="padding:4px 10px;background:transparent;border:1px solid rgba(0,200,255,.15);color:var(--dim);border-radius:5px;font-family:var(--fm);font-size:8px;cursor:pointer">Enterprise</button>
   </div>
 </div>
 
@@ -550,32 +550,33 @@ html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;text-align:left">
       <div style="background:var(--panel);border:1px solid rgba(0,200,255,.15);border-radius:10px;padding:18px">
         <div style="font-family:var(--fm);font-size:8px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">Starter</div>
-        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:2px"><div style="font-size:26px;font-weight:800;color:var(--accent)">$99<span style="font-size:11px;font-weight:400;color:var(--muted)">/mo</span></div></div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:2px"><div style="font-size:26px;font-weight:800;color:var(--accent)">$199<span style="font-size:11px;font-weight:400;color:var(--muted)">/mo</span></div></div>
         <div style="font-family:var(--fm);font-size:8px;color:var(--muted);margin-bottom:12px">cancel anytime</div>
-        <div style="font-size:11px;color:var(--dim);line-height:1.7;margin-bottom:14px">For individuals and small teams. 50 agent tasks per month.</div>
+        <div style="font-size:11px;color:var(--dim);line-height:1.7;margin-bottom:14px">For individuals and small teams. 100 agent tasks per month.</div>
         <div style="font-size:11px;color:var(--dim);line-height:1.8;margin-bottom:14px">
-          &#x2713; 50 agent tasks/month<br>
+          &#x2713; 100 agent tasks/month<br>
           &#x2713; 4-agent pipeline<br>
           &#x2713; 40+ ready-made agents<br>
           &#x2713; Run history across devices<br>
           &#x2713; Export: PDF, Word, MD, TXT<br>
+          &#x2713; API keys &amp; live connectors<br>
           &#x2713; Email support
         </div>
-        <button onclick="goCheckout('starter','https://buy.stripe.com/5kQ6oH1WG6Dr5eP2F41oI0f')" style="width:100%;padding:9px;background:transparent;border:1px solid rgba(0,200,255,.3);color:var(--accent);border-radius:7px;font-family:var(--fm);font-size:9px;font-weight:700;cursor:pointer">Choose Starter &#x2192;</button>
+        <button onclick="goCheckout('starter')" style="width:100%;padding:9px;background:transparent;border:1px solid rgba(0,200,255,.3);color:var(--accent);border-radius:7px;font-family:var(--fm);font-size:9px;font-weight:700;cursor:pointer">Choose Starter &#x2192;</button>
       </div>
       <div style="background:var(--panel);border:2px solid rgba(0,200,255,.4);border-radius:10px;padding:18px;position:relative">
         <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--black);font-family:var(--fm);font-size:7px;font-weight:700;padding:3px 10px;border-radius:10px;white-space:nowrap">MOST POPULAR</div>
         <div style="font-family:var(--fm);font-size:8px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">Professional</div>
-        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:2px"><div style="font-size:26px;font-weight:800;color:var(--accent)">$299<span style="font-size:11px;font-weight:400;color:var(--muted)">/mo</span></div></div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:2px"><div style="font-size:26px;font-weight:800;color:var(--accent)">$449<span style="font-size:11px;font-weight:400;color:var(--muted)">/mo</span></div></div>
         <div style="font-family:var(--fm);font-size:8px;color:var(--muted);margin-bottom:12px">cancel anytime</div>
-        <div style="font-size:11px;color:var(--dim);line-height:1.7;margin-bottom:14px">For regular use. 300 agent tasks per month.</div>
+        <div style="font-size:11px;color:var(--dim);line-height:1.7;margin-bottom:14px">For regular use. 500 agent tasks per month.</div>
         <div style="font-size:11px;color:var(--dim);line-height:1.8;margin-bottom:14px">
-          &#x2713; <strong style="color:var(--fg)">300</strong> agent tasks/month<br>
+          &#x2713; <strong style="color:var(--fg)">500</strong> agent tasks/month<br>
           &#x2713; Everything in Starter<br>
           &#x2713; Best for daily use<br>
           &#x2713; Email support
         </div>
-        <button onclick="goCheckout('pro','https://buy.stripe.com/3cI6oH30K5zn36HenM1oI0g')" style="width:100%;padding:9px;background:var(--accent);color:var(--black);border:none;border-radius:7px;font-family:var(--fm);font-size:9px;font-weight:700;cursor:pointer">Get Started &#x2192;</button>
+        <button onclick="goCheckout('pro')" style="width:100%;padding:9px;background:var(--accent);color:var(--black);border:none;border-radius:7px;font-family:var(--fm);font-size:9px;font-weight:700;cursor:pointer">Get Started &#x2192;</button>
       </div>
       <div style="background:var(--panel);border:1px solid rgba(0,200,255,.15);border-radius:10px;padding:18px">
         <div style="font-family:var(--fm);font-size:8px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">Enterprise</div>
@@ -588,7 +589,7 @@ html[data-theme=light] .feed::-webkit-scrollbar-thumb{background:rgba(0,120,160,
           &#x2713; Custom terms and invoicing<br>
           &#x2713; Contact support@corverxis.com
         </div>
-        <button onclick="goCheckout('enterprise','https://buy.stripe.com/eVqdR96cW8Lz9v593s1oI06')" style="width:100%;padding:9px;background:transparent;border:1px solid rgba(0,200,255,.3);color:var(--accent);border-radius:7px;font-family:var(--fm);font-size:9px;font-weight:700;cursor:pointer">Contact Sales &#x2192;</button>
+        <button onclick="goCheckout('enterprise')" style="width:100%;padding:9px;background:transparent;border:1px solid rgba(0,200,255,.3);color:var(--accent);border-radius:7px;font-family:var(--fm);font-size:9px;font-weight:700;cursor:pointer">Contact Sales &#x2192;</button>
       </div>
     </div>
     <div style="font-family:var(--fm);font-size:8.5px;color:var(--muted);margin-bottom:12px">&#x1F525; Early adopter prices — locked for life &nbsp;&middot;&nbsp; &#x2713; 14-day money-back guarantee &nbsp;&middot;&nbsp; &#x2713; Cancel anytime</div>
@@ -1444,9 +1445,11 @@ function startPlanPolling() {
   }, 4000);
 }
 
-function goCheckout(plan, url) {
+function goCheckout(plan) {
   var u = window._naUser;
   if (!u) { if (window.showNAAuth) showNAAuth('in'); return; }
+  var url = (window._naLinks || {})[plan];
+  if (!url) { showToast('Online checkout is not open yet for this plan. Please contact support@corverxis.com'); return; }
   localStorage.setItem('na_pending_plan', plan);
   // client_reference_id lets our Stripe webhook attach the payment to this account.
   var full = url + (url.indexOf('?') === -1 ? '?' : '&')
@@ -2031,6 +2034,7 @@ function createApiKey(){
 function revokeApiKey(id){ if(!confirm('Revoke this key? Anything using it will stop working.')) return; window.naApi('DELETE','/api/keys/'+id).then(loadApiKeys); }
 // Staging banner so nobody mistakes the test site for production
 fetch('/api/auth/config').then(function(r){return r.json();}).then(function(c){
+  window._naLinks = (c && c.paymentLinks) || {};
   if(c&&c.env&&c.env!=='production'){ var b=document.getElementById('envBadge'); if(b){ b.textContent=c.env.toUpperCase(); b.style.display='inline-block'; b.style.background='#FFC85C'; b.style.color='#001A30'; } document.title='['+c.env.toUpperCase()+'] '+document.title; }
 }).catch(function(){});
 

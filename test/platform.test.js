@@ -101,3 +101,16 @@ test('eval runner end to end against the real server using an API key; shipped c
   assert.deepEqual(res.map((r) => r.pass), cases.map(() => true), JSON.stringify(res));
   ctx.nextUpstream = okUp;
 });
+
+test('plan defaults and payment links come from config, not hard-coded in the page', async () => {
+  const ctx = await boot({ email: false });
+  const r = await fetch(ctx.base + '/api/auth/config').then((x) => x.json());
+  assert.ok(r.paymentLinks && 'starter' in r.paymentLinks && 'pro' in r.paymentLinks);
+  assert.equal(ctx.cfg.plans.starter.amount, 19900);
+  assert.equal(ctx.cfg.plans.starter.monthlyRuns, 100);
+  assert.equal(ctx.cfg.plans.pro.amount, 44900);
+  assert.equal(ctx.cfg.plans.pro.monthlyRuns, 500);
+  const fs = await import('node:fs');
+  assert.ok(!/buy\.stripe\.com/.test(fs.readFileSync('public/app.html', 'utf8')));
+  await ctx.close();
+});
