@@ -47,3 +47,6 @@
 | "That address is not allowed" | The REST base URL resolves to a private/internal address (by design) |
 | Delivery fails | Slack/webhook URL revoked, or their endpoint is returning non-2xx; the run itself still succeeds |
 Connector errors that are not customer-fixable are logged as `[connectors] … failed`. Rotating `APP_SECRET` makes saved connections unreadable — customers must re-add them.
+
+## Extra-run packs
+Customers who exhaust their monthly allowance can buy a pack (default 50 runs for $99, `PACK_AMOUNT`/`PACK_RUNS`). Create a **one-time** Stripe Payment Link at exactly `PACK_AMOUNT` and set `PAYMENT_LINK_PACK`. The webhook credits the pack by checkout id (replays are ignored). Pack runs are used only after the plan allowance is gone; failed runs are not deducted. Balance = packs bought minus successful pack runs (`run_packs`, `runs.from_pack`).

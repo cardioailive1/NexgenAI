@@ -52,6 +52,10 @@ export async function handleStripeEvent(event, { store, stripe, cfg, log = conso
       if (s.payment_status !== 'paid' && s.payment_status !== 'no_payment_required') {
         return `skipped: payment_status=${s.payment_status}`;
       }
+      if (cfg.pack && s.mode !== 'subscription' && s.amount_subtotal === cfg.pack.amount) {
+        const added = await store.addRunPack(userId, cfg.pack.runs, s.id);
+        return added ? `added ${cfg.pack.runs} extra runs for ${userId}` : 'ignored: pack already credited';
+      }
       const plan = planFromAmount(cfg, s.amount_subtotal);
       let status = 'active';
       let end;

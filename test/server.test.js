@@ -219,3 +219,28 @@ test('landing page: honest claims, plan numbers match the server config, links p
   assert.match(land, /verify\|reset\|checkout/);
   assert.equal((await fetch(`${ctx.base}/admin`)).status, 200);
 });
+
+test('extra-run packs: buy more after the allowance is used; replay-safe; failed runs refunded', async () => {
+  await reset(); await grantPlan(ctx, alice.user.id, 'starter');
+  for (let i = 0; i < ctx.cfg.plans.starter.monthlyRuns; i++) await ctx.store.createRun(alice.user.id, 'm');
+  let r = await run(alice.c, msgs);
+  assert.equal(r.status, 429);
+  assert.match((await r.json()).error.message, /buy extra runs/);
+
+  const pack = (id, sid) => checkout({ id: sid, client_reference_id: alice.user.id, mode: 'payment', subscription: null, amount_subtotal: ctx.cfg.pack.amount }, id);
+  assert.equal((await post(pack('evt_p1', 'cs_p1'))).status, 200);
+  assert.equal((await post(pack('evt_p2', 'cs_p1'))).status, 200);          // same checkout replayed under a new event id
+  assert.equal(await ctx.store.packBalance(alice.user.id), ctx.cfg.pack.runs);
+  assert.equal(ctx.cfg.plans.starter.amount !== ctx.cfg.pack.amount, true);
+  assert.equal((await ctx.store.getSubscription(alice.user.id)).plan, 'starter'); // a pack never changes the plan
+
+  r = await run(alice.c, msgs);
+  assert.equal(r.status, 200); await r.text();
+  assert.equal(await ctx.store.packBalance(alice.user.id), ctx.cfg.pack.runs - 1);
+  const me = await (await alice.c.get('/api/me')).json();
+  assert.equal(me.usage.extra, ctx.cfg.pack.runs - 1);
+
+  ctx.nextUpstream = () => upstreamResponse('', { status: 529, json: { error: { type: 'overloaded_error', message: 'x' } } });
+  r = await run(alice.c, msgs); await r.text();
+  assert.equal(await ctx.store.packBalance(alice.user.id), ctx.cfg.pack.runs - 1); // failed run costs nothing
+});

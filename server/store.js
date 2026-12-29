@@ -168,8 +168,20 @@ export function createStore(pool) {
       return n(r.n);
     },
 
-    async createRun(userId, model, source = 'web') {
-      const r = await one('insert into runs (user_id, model, source) values ($1, $2, $3) returning id', [userId, model, source]);
+    // ── Extra-run packs ──
+    async addRunPack(userId, runs, ref) {
+      const { rows } = await pool.query('insert into run_packs (user_id, runs, ref) values ($1,$2,$3) on conflict (ref) do nothing returning id', [userId, runs, ref || null]);
+      return rows.length > 0;
+    },
+    /** Purchased runs not yet used. Pack runs that failed are not counted as used. */
+    async packBalance(userId) {
+      const bought = await one('select coalesce(sum(runs),0) as n from run_packs where user_id = $1', [userId]);
+      const used = await one("select count(*) as n from runs where user_id = $1 and from_pack and status <> 'error'", [userId]);
+      return Math.max(0, n(bought.n) - n(used.n));
+    },
+
+    async createRun(userId, model, source = 'web', fromPack = false) {
+      const r = await one('insert into runs (user_id, model, source, from_pack) values ($1, $2, $3, $4) returning id', [userId, model, source, !!fromPack]);
       return r.id;
     },
 
