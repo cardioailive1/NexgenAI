@@ -128,6 +128,17 @@ create table if not exists scoping_requests (
 create index if not exists scoping_created_idx on scoping_requests (created_at);
 
 
+-- Extra-run packs bought on top of a plan (one row per paid checkout; ref makes webhook replays harmless).
+create table if not exists run_packs (
+  id         bigserial primary key,
+  user_id    uuid not null references users(id) on delete cascade,
+  runs       integer not null,
+  ref        text unique,
+  created_at timestamptz not null default now()
+);
+create index if not exists run_packs_user_idx on run_packs (user_id);
+alter table runs add column if not exists from_pack boolean not null default false;
+
 -- Live connectors: a customer's own credentials for third-party tools (encrypted with APP_SECRET).
 create table if not exists connections (
   id           bigserial primary key,

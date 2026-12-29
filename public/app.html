@@ -1445,6 +1445,7 @@ function startPlanPolling() {
   }, 4000);
 }
 
+function buyRuns() { goCheckout('pack'); }
 function goCheckout(plan) {
   var u = window._naUser;
   if (!u) { if (window.showNAAuth) showNAAuth('in'); return; }
@@ -1518,8 +1519,9 @@ function updatePlanBar() {
     if (bar) bar.style.display = 'none';
     if (nav) {
       var u = p.usage || {};
-      nav.textContent = (u.used || 0) + ' / ' + (u.limit || 0) + ' runs';
-      nav.title = (p.plan ? p.plan.charAt(0).toUpperCase() + p.plan.slice(1) + ' plan · ' : '') + 'resets monthly';
+      nav.textContent = (u.used || 0) + ' / ' + (u.limit || 0) + ' runs' + (u.extra ? ' +' + u.extra : '');
+      nav.style.cursor = 'pointer'; nav.onclick = buyRuns;
+      nav.title = 'Click to buy extra runs. ' + (u.extra ? u.extra + ' extra runs left. ' : '') + (p.plan ? p.plan.charAt(0).toUpperCase() + p.plan.slice(1) + ' plan · ' : '') + 'resets monthly';
       nav.style.display = 'inline-block';
     }
     if (bill) bill.style.display = p.canManageBilling ? '' : 'none';

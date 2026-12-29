@@ -139,13 +139,14 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
     if (!cfg.paymentsRequired && !isActive(sub)) {
       // Testing mode: no payment wall. Everyone gets Pro-level access.
       const used = await store.countRunsSince(userId, monthStartIso());
-      return { sub, paid: true, plan: 'pro', limit: (cfg.plans.pro || cfg.plans.starter).monthlyRuns, used };
+      return { sub, paid: true, plan: 'pro', limit: (cfg.plans.pro || cfg.plans.starter).monthlyRuns, used, extra: 0 };
     }
     const paid = isActive(sub);
     const plan = paid ? sub.plan : null;
     const limit = paid ? (cfg.plans[plan] || cfg.plans.starter).monthlyRuns : 0;
     const used = paid ? await store.countRunsSince(userId, monthStartIso()) : 0;
-    return { sub, paid, plan, limit, used };
+    const extra = paid ? await store.packBalance(userId) : 0;
+    return { sub, paid, plan, limit, used, extra };
   }
 
   // ── Who am I / what have I paid for ───────────────────────
@@ -158,7 +159,7 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
         paid: e.paid,
         plan: e.plan,
         status: e.sub ? e.sub.status : null,
-        usage: { used: e.used, limit: e.limit, resetsAt: nextMonthStartIso() },
+        usage: { used: e.used, limit: e.limit, extra: e.extra || 0, resetsAt: nextMonthStartIso() },
         canManageBilling: !!(e.sub && e.sub.stripe_customer_id),
       });
     } catch (e) {
@@ -347,9 +348,10 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
     if (!ent.paid) {
       return res.status(402).json(errBody('subscription_required', 'An active plan is required to run agents.'));
     }
-    if (ent.used >= ent.limit) {
+    const overPlan = ent.used >= ent.limit;
+    if (overPlan && !(ent.extra > 0)) {
       return res.status(429).json(
-        errBody('quota_exceeded', `You’ve used all ${ent.limit} runs included in your plan this month. Your allowance resets on the 1st, or contact ${SUPPORT} to upgrade.`)
+        errBody('quota_exceeded', `You’ve used all ${ent.limit} runs included in your plan this month. You can buy extra runs, your allowance resets on the 1st, or contact ${SUPPORT} to upgrade.`)
       );
     }
 
@@ -466,7 +468,7 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
       }
 
       try {
-        runId = await store.createRun(userId, cfg.model, apiMode ? 'api' : 'web');
+        runId = await store.createRun(userId, cfg.model, apiMode ? 'api' : 'web', overPlan);
       } catch (e) {
         log.error('[run] could not record run (continuing):', e);
       }
@@ -531,7 +533,7 @@ export function createApp({ cfg, store, stripe, mailer = nullMailer, fetchImpl =
       }
       if (apiMode) {
         if (status === 'error' || !outText.trim()) { status = 'error'; res.status(503).json(errBody('unavailable', MSG_UNAVAILABLE)); }
-        else res.json({ id: runId != null ? String(runId) : null, output: outText, usage: { input_tokens: inTok, output_tokens: outTok }, remaining_runs: Math.max(0, ent.limit - ent.used - 1), ...(delivery ? { delivery } : {}) });
+        else res.json({ id: runId != null ? String(runId) : null, output: outText, usage: { input_tokens: inTok, output_tokens: outTok }, remaining_runs: Math.max(0, Math.max(0, ent.limit - ent.used) + (ent.extra || 0) - 1), ...(delivery ? { delivery } : {}) });
       } else res.end();
     } catch (e) {
       if (ac.signal.aborted) {
