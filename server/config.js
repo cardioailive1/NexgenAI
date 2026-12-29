@@ -46,9 +46,11 @@ export function loadConfig(env = process.env) {
     // Multiplies the per-IP limits on login/signup/email endpoints (tests raise it).
     rateLimitScale: num(env.RATE_LIMIT_SCALE, 1),
 
+    // Stripe Payment Links, one per plan. Must be created for the same price as the plan amount below.
+    paymentLinks: { starter: env.PAYMENT_LINK_STARTER || '', pro: env.PAYMENT_LINK_PRO || '', enterprise: env.PAYMENT_LINK_ENTERPRISE || '' },
     plans: {
-      starter:    { amount: num(env.PLAN_STARTER_AMOUNT, 9900),  monthlyRuns: num(env.PLAN_STARTER_RUNS, 50) },
-      pro:        { amount: num(env.PLAN_PRO_AMOUNT, 29900),     monthlyRuns: num(env.PLAN_PRO_RUNS, 300) },
+      starter:    { amount: num(env.PLAN_STARTER_AMOUNT, 19900),  monthlyRuns: num(env.PLAN_STARTER_RUNS, 100) },
+      pro:        { amount: num(env.PLAN_PRO_AMOUNT, 44900),     monthlyRuns: num(env.PLAN_PRO_RUNS, 500) },
       enterprise: { amount: 0,                                    monthlyRuns: num(env.PLAN_ENTERPRISE_RUNS, 2000) },
     },
   };

@@ -39,13 +39,13 @@ services:
       - key: STRIPE_WEBHOOK_SECRET
         sync: false
       - key: PLAN_STARTER_AMOUNT
-        value: 9900
+        value: 19900
       - key: PLAN_PRO_AMOUNT
-        value: 29900
+        value: 44900
       - key: PLAN_STARTER_RUNS
-        value: 50
+        value: 100
       - key: PLAN_PRO_RUNS
-        value: 300
+        value: 500
       - key: PLAN_ENTERPRISE_RUNS
         value: 2000
 

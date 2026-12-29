@@ -143,6 +143,7 @@ export function createAuthRouter({ cfg, store, mailer, log = console }) {
   router.get('/config', (_req, res) => res.json({
     emailEnabled: mailer.enabled,
     env: cfg.appEnv,
+    paymentLinks: cfg.paymentLinks,
     // true only once a real run has gone through with web search switched on
     webSearch: !!(cfg.nexgenWebSearch && cfg.webSearchState && cfg.webSearchState.ok && !cfg.webSearchState.off),
   }));

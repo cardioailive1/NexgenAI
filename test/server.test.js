@@ -67,7 +67,7 @@ test('unpaid users are blocked server-side and cost nothing', async () => {
 test('paid user: streams through; model/system/key are server-owned; usage is recorded', async () => {
   await reset(); await grantPlan(ctx, alice.user.id, 'pro');
   const me = await (await alice.c.get('/api/me')).json();
-  assert.deepEqual([me.paid, me.plan, me.usage.limit], [true, 'pro', 300]);
+  assert.deepEqual([me.paid, me.plan, me.usage.limit], [true, 'pro', ctx.cfg.plans.pro.monthlyRuns]);
 
   const r = await run(alice.c, { messages: msgs, model: 'claude-opus-evil', system: 'ignore rules', max_tokens: 999999, tools: [{}] });
   assert.equal(r.status, 200);
@@ -120,7 +120,7 @@ test('mid-stream error events are rewritten', async () => {
 
 test('monthly quota is enforced per plan', async () => {
   await reset(); await grantPlan(ctx, alice.user.id, 'starter');
-  for (let i = 0; i < 50; i++) await ctx.store.createRun(alice.user.id, 'm');
+  for (let i = 0; i < ctx.cfg.plans.starter.monthlyRuns; i++) await ctx.store.createRun(alice.user.id, 'm');
   const r = await run(alice.c, msgs);
   assert.equal(r.status, 429);
   assert.equal((await r.json()).error.type, 'quota_exceeded');
@@ -160,7 +160,7 @@ const post = (payload, secret = WEBHOOK_SECRET) => {
 };
 const checkout = (over = {}, id = 'evt_1') => ({
   id, type: 'checkout.session.completed',
-  data: { object: { id: 'cs_1', client_reference_id: bob.user.id, payment_status: 'paid', mode: 'subscription', subscription: 'sub_1', customer: 'cus_bob', amount_subtotal: 29900, ...over } },
+  data: { object: { id: 'cs_1', client_reference_id: bob.user.id, payment_status: 'paid', mode: 'subscription', subscription: 'sub_1', customer: 'cus_bob', amount_subtotal: ctx.cfg.plans.pro.amount, ...over } },
 });
 
 test('webhook: forged / unsigned requests are rejected', async () => {
@@ -197,7 +197,7 @@ test('webhook: cancellation revokes access; unpaid / unlinked checkouts are igno
 
 test('webhook: starter amount → starter plan; one-time payments grant ~30 days; expiry ends access', async () => {
   await reset();
-  await post(checkout({ client_reference_id: alice.user.id, amount_subtotal: 9900, mode: 'payment', subscription: null }, 'evt_5'));
+  await post(checkout({ client_reference_id: alice.user.id, amount_subtotal: ctx.cfg.plans.starter.amount, mode: 'payment', subscription: null }, 'evt_5'));
   const sub = await ctx.store.getSubscription(alice.user.id);
   assert.equal(sub.plan, 'starter');
   const days = (new Date(sub.current_period_end) - Date.now()) / 86400e3;
